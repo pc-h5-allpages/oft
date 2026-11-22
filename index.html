@@ -577,6 +577,34 @@ const TOTAL_PRIZE_RANKS = 200;
   });
   let loading = false;
   let hasSnapshot = false;
+  const isFinal = () => Date.now() >= endsAt;
+  const TIER_REWARDS = { 10: 60, 50: 35, 200: 20 };
+
+  // After the campaign ends the board is frozen: relabel it as the final result once, before the first fetch.
+  function applyFinalLabels() {
+    document.getElementById('board-title').textContent = '最终交易量排名';
+    document.querySelector('.thresholds').setAttribute('aria-label', '各奖励档位最终门槛');
+    for (const n of THRESHOLD_RANKS) {
+      const tierText = document.getElementById('th-' + n).nextElementSibling;
+      const reward = document.createElement('span');
+      reward.textContent = TIER_REWARDS[n] + ' U';
+      tierText.replaceChildren('前 ' + n + ' 名每人获得 ', reward, ' 奖励');
+      const placeholder = document.createElement('b');
+      placeholder.textContent = '—';
+      document.getElementById('th-' + n).replaceChildren('第 ' + n + ' 名 ', placeholder, ' U');
+      document.getElementById('th-' + n + '-hint').textContent = '最终入围门槛';
+    }
+    boardSub.textContent = '最终榜单，奖励覆盖前 200 名；仅统计 AVE 上 Anubis Chain 官方 $OFT 的交易';
+    document.querySelector('.th-note').textContent = '活动已于 11 月 22 日 00:00（UTC+8）结束，以上为最终榜单。奖励以等值空投形式发放，获奖资格以审核结果为准。';
+    document.querySelectorAll('.th-prefix').forEach(el => { el.hidden = true; });
+    refreshButton.hidden = true;
+    const navBoard = document.querySelector('.topnav .nav-board');
+    if (navBoard) navBoard.textContent = '最终榜单';
+    const heroBoard = document.querySelector('.actions .btn-ghost');
+    if (heroBoard) heroBoard.textContent = '查看最终榜单';
+    const mobileBoard = document.querySelector('.mobile-action .btn-secondary');
+    if (mobileBoard) mobileBoard.textContent = '最终榜单';
+  }
 
   function rewardForRank(rank) {
     if (rank <= 10) return 60;
@@ -683,6 +711,11 @@ const TOTAL_PRIZE_RANKS = 200;
         strong.textContent = '—';
         value.replaceChildren('交易满 ', strong, ' U');
         hint.textContent = '榜单未公示到第 ' + n + ' 名';
+      } else if (rowsByRank.has(n) && isFinal()) {
+        const current = rowsByRank.get(n).volume;
+        strong.textContent = volumeFormat.format(current);
+        value.replaceChildren('第 ' + n + ' 名 ', strong, ' U');
+        hint.textContent = '最终入围门槛';
       } else if (rowsByRank.has(n)) {
         // 需超过当前第 n 名，向上取整到整数 U；恰好是整数时再加 1
         const current = rowsByRank.get(n).volume;
@@ -694,7 +727,7 @@ const TOTAL_PRIZE_RANKS = 200;
         strong.textContent = '任意交易量';
         value.classList.add('is-open');
         value.replaceChildren(strong);
-        hint.textContent = '当前上榜不足 ' + n + ' 人';
+        hint.textContent = isFinal() ? '最终上榜不足 ' + n + ' 人' : '当前上榜不足 ' + n + ' 人';
       }
     }
   }
@@ -706,9 +739,10 @@ const TOTAL_PRIZE_RANKS = 200;
     for (let position = 1; position <= shown; position++) fragment.append(buildRow(position, rowsByRank.get(position)));
     if (shown < TOTAL_PRIZE_RANKS) fragment.append(buildRestRow(shown));
     renderThresholds(snapshot, rowsByRank);
+    const subPrefix = isFinal() ? '最终榜单，' : '';
     boardSub.textContent = shown >= TOTAL_PRIZE_RANKS
-      ? '公示全部 200 个获奖名次；仅统计 AVE 上 Anubis Chain 官方 $OFT 的交易'
-      : '榜单公示前 ' + shown + ' 名，奖励覆盖前 200 名；仅统计 AVE 上 Anubis Chain 官方 $OFT 的交易';
+      ? subPrefix + '公示全部 200 个获奖名次；仅统计 AVE 上 Anubis Chain 官方 $OFT 的交易'
+      : subPrefix + '榜单公示前 ' + shown + ' 名，奖励覆盖前 200 名；仅统计 AVE 上 Anubis Chain 官方 $OFT 的交易';
     scrollHint.textContent = '在榜单内上下滑动查看前 ' + shown + ' 名';
     table.setAttribute('aria-label', 'OFT 交易量排名，公示前 ' + shown + ' 名');
     body.replaceChildren(fragment);
@@ -723,7 +757,7 @@ const TOTAL_PRIZE_RANKS = 200;
     updatedAt.textContent = dateFormat.format(now) + '（UTC+8）';
     updatedAt.setAttribute('datetime', now.toISOString());
     hasSnapshot = true;
-    status.textContent = '自动刷新 · 每 30 秒';
+    status.textContent = isFinal() ? '最终榜单 · 活动已结束' : '自动刷新 · 每 30 秒';
     status.dataset.state = 'ready';
   }
 
@@ -731,7 +765,7 @@ const TOTAL_PRIZE_RANKS = 200;
     if (loading) return;
     loading = true;
     refreshButton.disabled = true;
-    status.textContent = '正在刷新';
+    status.textContent = isFinal() ? '正在加载最终榜单' : '正在刷新';
     status.dataset.state = 'loading';
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
@@ -757,12 +791,13 @@ const TOTAL_PRIZE_RANKS = 200;
   }
 
   refreshButton.addEventListener('click', refreshLeaderboard);
+  if (isFinal()) applyFinalLabels();
   refreshLeaderboard();
   setInterval(() => {
-    if (!document.hidden) refreshLeaderboard();
+    if (!document.hidden && !isFinal()) refreshLeaderboard();
   }, 30000);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) refreshLeaderboard();
+    if (!document.hidden && !isFinal()) refreshLeaderboard();
   });
 })();
 </script>
