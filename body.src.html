@@ -1,0 +1,405 @@
+<body>
+  <a class="skip-link" href="#main">跳转至活动内容</a>
+  <header class="topbar"><div class="wrap">
+    <a class="brand" href="https://ave.ai/" target="_blank" rel="noopener noreferrer" aria-label="打开 Ave.ai 官网"><img class="ave-logo" src="{{AVE_LOGO}}" width="34" height="30" alt="">Ave<span>.ai</span></a>
+    <span class="cross" aria-hidden="true">×</span>
+    <span class="partner"><img class="oft-logo" src="{{OFT_LOGO}}" width="32" height="32" alt="OFT 官方 Logo">$OFT</span>
+    <nav class="topnav" aria-label="活动导航"><a class="nav-board" href="#leaderboard">交易榜单</a><a href="#rewards">奖励分配</a><a href="#participate">参与方式</a><a href="#rules">参赛规则</a><a href="https://x.com/OFTCAT" target="_blank" rel="noopener noreferrer">$OFT 官方 X <span aria-hidden="true">↗</span></a></nav>
+  </div></header>
+
+  <main id="main">
+  <section class="band" aria-labelledby="event-title"><div class="wrap hero">
+      <div class="hero-copy">
+        <div class="hero-logos" aria-hidden="true"><span><img src="{{AVE_LOGO}}" alt=""></span><span><img class="ryde" src="{{OFT_LOGO}}" alt=""></span></div>
+        <p class="hero-partners">AVE × $OFT · 第二季</p>
+        <h1 id="event-title">社区交易狂欢赛</h1>
+        <p class="hero-pool"><b>60,000</b><span>USDT 交易赛总奖池</span></p>
+        <p class="hero-time"><em>活动时间</em>上线时间待定，敬请关注</p>
+        <div class="actions"><a class="btn btn-cta" href="{{TRADE_URL}}" target="_blank" rel="noopener noreferrer">去交易 $OFT <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" href="#rewards">查看活动详情 <span aria-hidden="true">↓</span></a></div>
+      </div>
+  </div></section>
+
+  <div class="token-strip"><div class="wrap">
+    <img src="{{OFT_LOGO}}" width="36" height="36" alt="OFT Logo">
+    <div class="ts-name"><b>$OFT</b><span>官方合约 · Anubis Chain</span></div>
+    <code class="ts-addr" title="0x90ba17416946622b37a833580aaebb2512558858">0x90ba…8858</code>
+    <button type="button" class="ts-copy" onclick="document.getElementById('copy-contract').click()">复制合约</button>
+    <span class="ts-scope">仅统计在 Ave.ai 交易 Anubis Chain 官方 $OFT</span>
+    <a class="ts-trade" href="{{TRADE_URL}}" target="_blank" rel="noopener noreferrer">去交易 ↗</a>
+  </div></div>
+
+  <div class="wrap content">
+
+    <section id="rewards" class="panel" aria-labelledby="rewards-title">
+      <div class="panel-head"><div><h2 id="rewards-title">奖励分配</h2><p>两项活动相互独立，符合条件可同时领取</p></div><a class="head-link" href="#leaderboard">查看交易榜单</a></div>
+      <div class="panel-body">
+        <div class="act-head"><span class="act-tag">活动一</span><h3>$OFT 交易量排行榜</h3><p>按有效累计交易量排名，前 300 名瓜分 50,000 U，冠军独得 10,000 U，上榜门槛 500 U</p></div>
+        <div class="table-scroll"><table class="prize-table"><caption class="sr-only">活动一交易量排名奖励分配，总计 300 名，50,000 USDT</caption>
+          <thead><tr><th scope="col">排名</th><th scope="col">单人奖励</th><th scope="col">名额</th><th scope="col">奖励小计</th></tr></thead>
+          <tbody>{{PRIZE_ROWS}}</tbody>
+          <tfoot><tr><th scope="row">合计</th><td>—</td><td>300</td><td>50,000<span class="unit">U</span></td></tr></tfoot>
+        </table></div>
+        <div class="act-card">
+          <div class="act-tag">活动二</div>
+          <div class="act-main">
+            <h3>交易瓜分池</h3>
+            <p>活动期间在 Ave.ai 交易 $OFT 满 <strong>200 U</strong>（买入金额加上卖出金额），即可按达标人数平分奖池，无需进入排行榜。</p>
+          </div>
+          <div class="act-amount">10,000<span class="unit">U</span></div>
+        </div>
+        <p class="note">U 为 USDT 计价单位；最终获奖资格以活动结束后的系统及人工审核结果为准。</p>
+      </div>
+    </section>
+
+    <section id="leaderboard" class="panel" aria-labelledby="board-title">
+      <div class="panel-head"><div><h2 id="board-title">活动一 · 交易量排名</h2><p id="board-sub">奖励覆盖前 300 名，上榜门槛 500 U；仅统计 Ave.ai 上 Anubis Chain 官方 $OFT 的交易</p></div><button type="button" id="refresh-button" class="refresh-button" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.3 7a7 7 0 0 1 11.4-1L20 9M4 15l2.3 3A7 7 0 0 0 17.7 17"/></svg>刷新榜单</button></div>
+      <div class="board-meta"><span id="data-status" class="data-status" role="status" aria-live="polite">连接中</span><span>最近刷新：<time id="updated-at">—</time></span></div>
+      <div class="thresholds" role="group" aria-label="各奖励档位当前门槛">
+        <div class="th-item t1"><p class="th-value" id="th-10">交易满 <b>—</b> U</p><p class="th-tier">即可进入前 10 名，获得 <span>≥ 1,000 U</span> 奖励</p><p class="th-hint" id="th-10-hint">按当前第 10 名交易量计算</p></div>
+        <div class="th-item t2"><p class="th-value" id="th-100">交易满 <b>—</b> U</p><p class="th-tier">即可进入前 100 名，获得 <span>≥ 100 U</span> 奖励</p><p class="th-hint" id="th-100-hint">按当前第 100 名交易量计算</p></div>
+        <div class="th-item t3"><p class="th-value" id="th-300">交易满 <b>—</b> U</p><p class="th-tier">即可进入前 300 名，获得 <span>20 U</span> 奖励</p><p class="th-hint" id="th-300-hint">按当前第 300 名交易量计算</p></div>
+      </div>
+      <p class="th-note">门槛按当前榜单计算，且不低于 500 U 上榜门槛；其他用户继续交易后会上涨，最终以活动结束时的排名为准。</p>
+      <div id="empty-state" class="empty-state"><h3 id="empty-title">榜单加载中</h3><p id="empty-description">正在获取最新排名。</p></div>
+      <p class="scroll-hint" id="scroll-hint">在榜单内上下滑动查看前 50 名</p>
+      <div class="board-scroll" tabindex="0" role="region" aria-label="交易榜单表格，可滚动">
+        <table class="board-table" aria-label="交易量排名，公示前 50 名">
+          <colgroup><col class="c-rank"><col class="c-wallet"><col class="c-vol"><col class="c-reward"></colgroup>
+          <thead><tr><th scope="col">排名</th><th scope="col">钱包地址</th><th scope="col">累计交易量<small>U（USDT）</small></th><th scope="col"><span class="th-prefix">预计</span>奖励<small>U（USDT）</small></th></tr></thead>
+          <tbody id="leaderboard-body">{{BOARD_ROWS}}</tbody>
+        </table>
+      </div>
+      <div class="board-foot"><span>已有 <b id="trader-count">—</b> 个地址参与 · 活动总交易量 <b id="total-volume">—</b> U</span><a href="#rewards">查看奖励分配</a></div>
+      <p class="note" style="padding:0 28px 22px;margin:0">每个名额展示对应排名的预设奖励，U 为 USDT 计价单位。最终获奖资格以活动结束后的系统及人工审核结果为准。</p>
+      <noscript><p class="note" style="padding:0 28px 22px;margin:0">请开启 JavaScript 以查看榜单更新。</p></noscript>
+    </section>
+
+    <section id="participate" class="panel" aria-labelledby="participate-title">
+      <div class="panel-head"><div><h2 id="participate-title">参与方式</h2><p>三步完成参赛，无需报名</p></div></div>
+      <div class="panel-body">
+        <ol class="steps">
+          <li><h3>确认官方合约</h3><p>仅限 Anubis Chain 上的官方 $OFT</p></li>
+          <li><h3>在 Ave.ai 进行交易</h3><p>AI 钱包或链钱包的有效交易均自动计入</p></li>
+          <li><h3>两项活动同时参与</h3><p>交易满 200 U 瓜分 10,000 U，交易满 500 U 冲击前 300 名</p></li>
+        </ol>
+        <div class="contract">
+          <div class="contract-head"><strong class="contract-name"><img src="{{OFT_LOGO}}" width="28" height="28" alt="OFT Logo">$OFT 官方合约</strong><span class="network">Anubis Chain</span></div>
+          <div class="contract-row"><code id="contract-address">0x90ba17416946622b37a833580aaebb2512558858</code><button type="button" class="copy-button" id="copy-contract" aria-label="复制 OFT 合约地址"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></svg><span>复制合约</span></button></div>
+        </div>
+        <div class="participate-foot"><p>请核对网络与完整合约地址，其他网络或非官方合约的交易不计入统计。</p><a class="btn btn-cta" href="{{TRADE_URL}}" target="_blank" rel="noopener noreferrer">去 Ave 交易 $OFT <span aria-hidden="true">↗</span></a></div>
+      </div>
+    </section>
+
+    <section id="rules" class="panel" aria-labelledby="rules-title">
+      <div class="panel-head"><div><h2 id="rules-title">参赛规则</h2><p>请在参与前完整阅读</p></div></div>
+      <div class="panel-body"><div class="rules">
+        <section><h3>交易统计</h3><div><p>活动期间在 Ave.ai 交易 Anubis Chain 上的官方 $OFT（合约 <code>0x90ba17416946622b37a833580aaebb2512558858</code>），通过 AI 钱包或链钱包完成的有效交易均计入统计，按成交时的币价折算为 USDT。其他网络或非官方合约的交易不计入。</p></div></section>
+        <section><h3>交易量排行榜</h3><div><p>单地址的有效交易量为买入额与卖出额之和（例：买入 10,000 U，卖出 5,000 U，交易量为 15,000 U）。有效交易量达到 <strong>500 U</strong> 才具备上榜资格，达标地址按有效交易量从高到低排名，奖励前 300 名。</p><p>交易量相同时，按地址首次达到该交易量的时间排序，先到者优先。</p></div></section>
+        <section><h3>交易瓜分池</h3><div><p>活动期间的有效交易量（买入额加卖出额）达到 <strong>200 U</strong> 即可参与，按核验后的达标用户数平分 10,000 U，无需进入排行榜，可与排行榜奖励同时领取。</p></div></section>
+        <section><h3>公平参赛与审核</h3><div><p>同一 Ave 账户或同一设备关联的多个地址按同一用户核验：排行榜仅保留其中最高获奖名次，交易瓜分池每位用户只计一份。</p><p>自成交、关联地址互相对敲等刷量行为经核实后，从有效交易量统计中剔除；确认作弊的用户取消本期两项获奖资格。因此取消的排行榜名额不递补，对应奖金并入交易瓜分池。</p></div></section>
+        <section><h3>奖励发放</h3><div><p>活动结束后完成审核并公示获奖名单，公示后发放奖励，奖励以 USDT 等值空投形式发放至获奖地址。</p></div></section>
+      </div></div>
+    </section>
+
+    <section class="notice" aria-labelledby="notice-title"><h2 id="notice-title">注意事项</h2><dl><div><dt>合规声明</dt><dd>用户需遵守当地法律法规，平台不承担因参赛导致的税务或合规风险。</dd></div><div><dt>数据隐私</dt><dd>用户交易数据仅用于排名统计，未经允许不向第三方披露。</dd></div><div><dt>活动解释</dt><dd>活动所有解释权归 Ave.ai 官方所有。</dd></div></dl></section>
+  </div>
+  </main>
+
+  <footer><div class="wrap">
+    <div class="footer-brand"><a class="brand" href="https://ave.ai/" target="_blank" rel="noopener noreferrer"><img class="ave-logo" src="{{AVE_LOGO}}" width="28" height="25" alt="">Ave<span>.ai</span></a><span class="footer-event"><span aria-hidden="true">×</span><img class="oft-logo" src="{{OFT_LOGO}}" width="26" height="26" alt="OFT Logo"><span>$OFT 社区交易狂欢赛 第二季</span></span></div>
+    <a class="social-link" href="https://x.com/OFTCAT" target="_blank" rel="noopener noreferrer">$OFT 官方 X <span aria-hidden="true">↗</span></a>
+  </div></footer>
+
+  <div class="mobile-action"><a class="btn btn-secondary" href="#leaderboard">查看榜单</a><a class="btn btn-cta" href="{{TRADE_URL}}" target="_blank" rel="noopener noreferrer">去 Ave 交易 $OFT <span aria-hidden="true">↗</span></a></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+// ===== 活动配置 =====
+// 开赛时间确定后填写，例如 '2026-12-01T18:00:00+08:00'；留空则页面显示"开赛时间即将公布"。
+const START_AT = '';  // 上线时间待定
+const DURATION_DAYS = 10;
+// 后端公开榜单接口（地址打码），格式同 OFT 活动；留空则显示占位。结算 CSV 接口含用户数据，不得放进本页面。
+const LEADERBOARD_API_URL = '';
+// ====================
+
+const startsAt = START_AT ? Date.parse(START_AT) : null;
+// 结束时间 = 开始 + 10 天，正好覆盖最后一分钟。
+const endsAt = startsAt == null ? null : startsAt + DURATION_DAYS * 86400000;
+const countdownWrap = document.getElementById('countdown-wrap');
+const countdownLabel = document.getElementById('countdown-label');
+const countdownParts = ['days', 'hours', 'minutes', 'seconds'].map(id => document.getElementById(id));
+
+(() => {
+  if (startsAt == null || !document.getElementById('event-range')) return;
+  const f = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const fmt = t => f.format(new Date(t)).replace(/\//g, '.');
+  document.getElementById('event-range').innerHTML = '<time datetime="' + new Date(startsAt).toISOString() + '">' + fmt(startsAt) + '</time><span class="date-end"><span class="dash">—</span> <time datetime="' + new Date(endsAt - 60000).toISOString() + '">' + fmt(endsAt - 60000) + '</time></span>';
+})();
+
+function updateCountdown() {
+  if (!countdownWrap) return;
+  if (startsAt == null) return;
+  const now = Date.now();
+  const upcoming = now < startsAt;
+  const ended = now >= endsAt;
+  countdownWrap.hidden = ended;
+  if (ended) return;
+  countdownLabel.textContent = upcoming ? '距离活动开始' : '距离活动结束';
+  const remaining = Math.max(0, Math.ceil(((upcoming ? startsAt : endsAt) - now) / 1000));
+  const values = [Math.floor(remaining / 86400), Math.floor(remaining / 3600) % 24, Math.floor(remaining / 60) % 60, remaining % 60];
+  countdownParts.forEach((part, i) => { part.textContent = String(values[i]).padStart(2, '0'); });
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+
+let toastTimeout;
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('visible');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => toast.classList.remove('visible'), 3500);
+}
+
+document.getElementById('copy-contract').addEventListener('click', async () => {
+  const address = document.getElementById('contract-address');
+  try {
+    await navigator.clipboard.writeText(address.textContent.trim());
+    showToast('合约地址已复制');
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(address);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    showToast('请长按或手动复制已选中的合约地址');
+  }
+});
+</script>
+<script>
+const DEFAULT_PUBLIC_RANKS = 50;
+const TOTAL_PRIZE_RANKS = 300;
+const MIN_LIST_VOLUME = 500;
+// (该档最后一名, 单人奖励)，与方案奖励表一致
+const PRIZE_TIERS = [[1, 10000], [2, 8000], [3, 5000], [10, 1000], [30, 450], [100, 100], [300, 20]];
+
+(() => {
+  const body = document.getElementById('leaderboard-body');
+  const emptyState = document.getElementById('empty-state');
+  const emptyTitle = document.getElementById('empty-title');
+  const emptyDescription = document.getElementById('empty-description');
+  const status = document.getElementById('data-status');
+  const updatedAt = document.getElementById('updated-at');
+  const refreshButton = document.getElementById('refresh-button');
+  const traderCount = document.getElementById('trader-count');
+  const totalVolume = document.getElementById('total-volume');
+  const boardSub = document.getElementById('board-sub');
+  const scrollHint = document.getElementById('scroll-hint');
+  const table = document.querySelector('.board-table');
+  const volumeFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const countFormat = new Intl.NumberFormat('en-US');
+  const dateFormat = new Intl.DateTimeFormat('zh-CN', {
+    timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+  });
+  let loading = false;
+  let hasSnapshot = false;
+
+  function rewardForRank(rank) {
+    for (const [last, reward] of PRIZE_TIERS) if (rank <= last) return reward;
+    return 0;
+  }
+
+  function tierClass(rank) {
+    const tier = rank <= 10 ? 'tier1' : rank <= 100 ? 'tier2' : 'tier3';
+    const starts = PRIZE_TIERS.slice(0, -1).map(([last]) => last + 1);
+    return starts.includes(rank) ? tier + ' tier-start' : tier;
+  }
+
+  function toAmount(value) {
+    const n = typeof value === 'number' ? value : typeof value === 'string' && /^\d+(\.\d+)?$/.test(value) ? Number(value) : NaN;
+    if (!Number.isFinite(n) || n < 0) throw new Error('Invalid amount');
+    return n;
+  }
+
+  // 接口结构：{ status: 1, data: { ranking_limit, total_trader_count, total_tx_volume, results: [{ rank, creator_address, total_tx_volume }] } }
+  function parseResponse(json) {
+    if (!json || json.status !== 1 || !json.data || typeof json.data !== 'object') throw new Error('Bad response');
+    const data = json.data;
+    const results = data.results == null ? [] : data.results;
+    if (!Array.isArray(results) || results.length > TOTAL_PRIZE_RANKS) throw new Error('Bad results');
+    const ranks = new Set();
+    const rows = results.map(item => {
+      if (!item || !Number.isInteger(item.rank) || item.rank < 1 || item.rank > TOTAL_PRIZE_RANKS || ranks.has(item.rank) ||
+        typeof item.creator_address !== 'string' || !/^0x[0-9a-fA-F*]{6,40}$/.test(item.creator_address)) {
+        throw new Error('Bad row');
+      }
+      ranks.add(item.rank);
+      return { rank: item.rank, address: item.creator_address, volume: toAmount(item.total_tx_volume) };
+    });
+    const traders = Number.isInteger(data.total_trader_count) && data.total_trader_count >= 0 ? data.total_trader_count : null;
+    let total = null;
+    try { total = toAmount(data.total_tx_volume); } catch {}
+    const limit = Number.isInteger(data.ranking_limit) && data.ranking_limit > 0 ? data.ranking_limit : DEFAULT_PUBLIC_RANKS;
+    const maxRank = rows.reduce((m, row) => Math.max(m, row.rank), 0);
+    const publicRanks = Math.min(TOTAL_PRIZE_RANKS, Math.max(limit, maxRank));
+    return { rows, traders, total, publicRanks };
+  }
+
+  function buildRow(position, row) {
+    const tr = document.createElement('tr');
+    tr.className = tierClass(position);
+    const rank = document.createElement('th');
+    rank.scope = 'row';
+    rank.className = 'rank-cell';
+    rank.textContent = String(position).padStart(2, '0');
+    const wallet = document.createElement('td');
+    const address = document.createElement('code');
+    address.className = row ? 'wallet-address' : 'wallet-pending';
+    if (row) {
+      const full = document.createElement('span');
+      full.className = 'addr-full';
+      full.textContent = row.address;
+      const short = document.createElement('span');
+      short.className = 'addr-short';
+      short.setAttribute('aria-hidden', 'true');
+      short.textContent = row.address.slice(0, 6) + '…' + row.address.slice(-4);
+      address.append(full, short);
+    } else {
+      address.textContent = '暂无排名';
+    }
+    wallet.append(address);
+    const volume = document.createElement('td');
+    volume.className = 'numeric';
+    if (row) {
+      const unit = document.createElement('span');
+      unit.className = 'vol-unit';
+      unit.textContent = ' U';
+      volume.append(volumeFormat.format(row.volume), unit);
+    } else {
+      volume.textContent = '—';
+    }
+    const reward = document.createElement('td');
+    reward.className = 'numeric reward-cell';
+    reward.textContent = countFormat.format(rewardForRank(position)) + ' U';
+    tr.append(rank, wallet, volume, reward);
+    return tr;
+  }
+
+  function buildRestRow(publicRanks) {
+    const tr = document.createElement('tr');
+    tr.className = 'rest-row tier-start';
+    const cell = document.createElement('td');
+    cell.colSpan = 4;
+    cell.innerHTML = '第 ' + (publicRanks + 1) + '–300 名奖励见奖励分配表，榜单仅公示前 ' + publicRanks + ' 名，最终名次以活动结束后的审核结果为准。';
+    tr.append(cell);
+    return tr;
+  }
+
+  const THRESHOLD_RANKS = [10, 100, 300];
+
+  function renderThresholds(snapshot, rowsByRank) {
+    for (const n of THRESHOLD_RANKS) {
+      const value = document.getElementById('th-' + n);
+      const hint = document.getElementById('th-' + n + '-hint');
+      const strong = document.createElement('b');
+      if (n > snapshot.publicRanks) {
+        strong.textContent = '—';
+        hint.textContent = '榜单未公示到第 ' + n + ' 名';
+      } else if (rowsByRank.has(n)) {
+        const current = rowsByRank.get(n).volume;
+        strong.textContent = countFormat.format(Math.max(MIN_LIST_VOLUME, Math.floor(current) + 1));
+        hint.textContent = '当前第 ' + n + ' 名交易量 ' + volumeFormat.format(current) + ' U';
+      } else {
+        strong.textContent = countFormat.format(MIN_LIST_VOLUME);
+        hint.textContent = '当前上榜不足 ' + n + ' 人，达到上榜门槛即可';
+      }
+      value.replaceChildren('交易满 ', strong, ' U');
+    }
+  }
+
+  function setEmptyCopy() {
+    const upcoming = startsAt == null || Date.now() < startsAt;
+    emptyTitle.textContent = upcoming ? '活动尚未开始' : '暂无排名';
+    emptyDescription.textContent = upcoming
+      ? '活动开始后榜单定时更新，敬请关注。'
+      : '当前暂无符合条件的交易记录，榜单定时更新。';
+  }
+
+  function render(snapshot) {
+    const fragment = document.createDocumentFragment();
+    const rowsByRank = new Map(snapshot.rows.map(row => [row.rank, row]));
+    const shown = snapshot.publicRanks;
+    for (let position = 1; position <= shown; position++) fragment.append(buildRow(position, rowsByRank.get(position)));
+    if (shown < TOTAL_PRIZE_RANKS) fragment.append(buildRestRow(shown));
+    renderThresholds(snapshot, rowsByRank);
+    boardSub.textContent = (shown >= TOTAL_PRIZE_RANKS ? '公示全部 300 个获奖名次' : '榜单公示前 ' + shown + ' 名，奖励覆盖前 300 名') + '，上榜门槛 500 U；仅统计 Ave.ai 上 Anubis Chain 官方 $OFT 的交易';
+    scrollHint.textContent = '在榜单内上下滑动查看前 ' + shown + ' 名';
+    table.setAttribute('aria-label', '交易量排名，公示前 ' + shown + ' 名');
+    body.replaceChildren(fragment);
+    emptyState.hidden = snapshot.rows.length > 0;
+    setEmptyCopy();
+    traderCount.textContent = snapshot.traders == null ? '—' : countFormat.format(snapshot.traders);
+    totalVolume.textContent = snapshot.total == null ? '—' : volumeFormat.format(snapshot.total);
+    const now = new Date();
+    updatedAt.textContent = dateFormat.format(now) + '（UTC+8）';
+    updatedAt.setAttribute('datetime', now.toISOString());
+    hasSnapshot = true;
+    status.textContent = '自动刷新 · 每 30 秒';
+    status.dataset.state = 'ready';
+  }
+
+  if (!LEADERBOARD_API_URL) {
+    status.textContent = '开赛后公布';
+    status.dataset.state = 'loading';
+    setEmptyCopy();
+    for (const n of THRESHOLD_RANKS) {
+      const strong = document.createElement('b');
+      strong.textContent = countFormat.format(MIN_LIST_VOLUME);
+      document.getElementById('th-' + n).replaceChildren('交易满 ', strong, ' U');
+      document.getElementById('th-' + n + '-hint').textContent = '开赛前为上榜门槛';
+    }
+    return;
+  }
+
+  async function refreshLeaderboard() {
+    if (loading) return;
+    loading = true;
+    refreshButton.disabled = true;
+    status.textContent = '正在刷新';
+    status.dataset.state = 'loading';
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch(LEADERBOARD_API_URL, {
+        headers: { Accept: 'application/json' }, cache: 'no-store', credentials: 'omit', signal: controller.signal
+      });
+      if (!response.ok) throw new Error('Leaderboard request failed');
+      render(parseResponse(await response.json()));
+    } catch {
+      status.textContent = hasSnapshot ? '刷新失败 · 显示上次结果' : '暂时无法获取';
+      status.dataset.state = 'error';
+      if (!hasSnapshot) {
+        emptyState.hidden = false;
+        emptyTitle.textContent = '暂时无法获取榜单';
+        emptyDescription.textContent = '请稍后点击“刷新榜单”重试。';
+      }
+    } finally {
+      clearTimeout(timeout);
+      loading = false;
+      refreshButton.disabled = false;
+    }
+  }
+
+  refreshButton.addEventListener('click', refreshLeaderboard);
+  refreshLeaderboard();
+  setInterval(() => {
+    if (!document.hidden) refreshLeaderboard();
+  }, 30000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshLeaderboard();
+  });
+})();
+</script>
+</body>
+</html>
