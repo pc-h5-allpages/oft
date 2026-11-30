@@ -56,7 +56,7 @@ ave_logo = re.search(r'class="ave-logo" src="(data:[^"]+)"', tpl).group(1)
 head = tpl[:tpl.index("</style>")].replace("content=\"#13294b\"", "content=\"#070b3a\"")
 head = re.sub(r'<title>.*?</title>', '<title>Ave × $OFT 交易狂欢赛 第二季｜60,000 USDT 奖池</title>', head)
 head = re.sub(r'<meta name="description"[^>]*>',
-              '<meta name="description" content="在 Ave.ai 交易 Anubis Chain 官方 $OFT：交易量前 300 名瓜分 50,000 USDT，冠军 10,000 USDT；交易满 200U 瓜分 10,000 USDT。上线时间待定。">', head)
+              '<meta name="description" content="在 Ave.ai 交易 Anubis Chain 官方 $OFT：交易量前 300 名瓜分 50,000 USDT，冠军 10,000 USDT；交易满 200U 瓜分 10,000 USDT。活动时间 2026.12.07 18:00 — 12.17 18:00（UTC+8）。">', head)
 head = re.sub(r'<meta property="og:title"[^>]*>', '<meta property="og:title" content="Ave × $OFT 交易狂欢赛 第二季">', head)
 head = re.sub(r'<meta property="og:description"[^>]*>',
               '<meta property="og:description" content="60,000 USDT 奖池！交易量前 300 名瓜分 50,000 USDT，冠军独得 10,000 USDT；交易满 200U 瓜分 10,000 USDT。">', head)
