@@ -11,7 +11,7 @@ TEMPLATE = HERE / 'template-oft.html'  # OFT 交易赛页面原件（已归档�
 CONTRACT = '0x90ba17416946622b37a833580aaebb2512558858'
 TRADE_URL = f'https://ave.ai/token/{CONTRACT}-anubis'
 # (该档最后一名, 单人奖励)
-TIERS = [(1, 10000), (2, 8000), (3, 5000), (10, 1000), (30, 450), (100, 100), (300, 20)]
+TIERS = [(1, 10000), (2, 8000), (3, 5000), (10, 500), (30, 300), (100, 50), (300, 20)]
 PUBLIC = 50  # 接口返回前的占位行数
 
 
@@ -41,7 +41,7 @@ for last, amt in TIERS:
         f'<tr class="t{color(first)}"><th scope="row"><span class="tier-name"><span>{label(first, last)}</span></span></th>'
         f'<td>{amt:,}<span class="unit">U</span></td><td>{n}</td><td>{n * amt:,}<span class="unit">U</span></td></tr>')
     prev = last
-assert check == 50000 and prev == 300, (check, prev)
+assert check == 40000 and prev == 300, (check, prev)
 
 board_rows = ''.join(
     f'<tr class="tier{color(r)}{" tier-start" if r in starts else ""}"><th scope="row" class="rank-cell">{r:02d}</th>'
@@ -54,12 +54,12 @@ board_rows += (f'<tr class="rest-row tier-start"><td colspan="4">第 {PUBLIC + 1
 tpl = TEMPLATE.read_text()
 ave_logo = re.search(r'class="ave-logo" src="(data:[^"]+)"', tpl).group(1)
 head = tpl[:tpl.index("</style>")].replace("content=\"#13294b\"", "content=\"#070b3a\"")
-head = re.sub(r'<title>.*?</title>', '<title>Ave × $OFT 交易狂欢赛 第二季｜60,000 USDT 奖池</title>', head)
+head = re.sub(r'<title>.*?</title>', '<title>Ave × $OFT 交易狂欢赛 第二季｜50,000 USDT 奖池</title>', head)
 head = re.sub(r'<meta name="description"[^>]*>',
-              '<meta name="description" content="在 Ave.ai 交易 Anubis Chain 官方 $OFT：交易量前 300 名瓜分 50,000 USDT，冠军 10,000 USDT；交易满 200U 瓜分 10,000 USDT。活动时间 2026.12.05 18:00 — 12.15 18:00（UTC+8）。">', head)
+              '<meta name="description" content="在 Ave.ai 交易 Anubis Chain 官方 $OFT：交易量前 300 名瓜分 40,000 USDT，冠军 10,000 USDT；交易满 200U 瓜分 10,000 USDT。活动时间 2026.12.05 18:00 — 12.15 18:00（UTC+8）。">', head)
 head = re.sub(r'<meta property="og:title"[^>]*>', '<meta property="og:title" content="Ave × $OFT 交易狂欢赛 第二季">', head)
 head = re.sub(r'<meta property="og:description"[^>]*>',
-              '<meta property="og:description" content="60,000 USDT 奖池！交易量前 300 名瓜分 50,000 USDT，冠军独得 10,000 USDT；交易满 200U 瓜分 10,000 USDT。">', head)
+              '<meta property="og:description" content="50,000 USDT 奖池！交易量前 300 名瓜分 40,000 USDT，冠军独得 10,000 USDT；交易满 200U 瓜分 10,000 USDT。">', head)
 
 extra_css = (HERE / 'extra.css').read_text().replace('{{HERO_WIDE}}', data_uri(HERE / 'assets' / 'hero-wide.jpg', 'image/jpeg')).replace('{{HERO_TALL}}', data_uri(HERE / 'assets' / 'hero-tall.jpg', 'image/jpeg'))
 body = (HERE / 'body.src.html').read_text()
