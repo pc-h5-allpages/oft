@@ -204,6 +204,8 @@ const PRIZE_TIERS = [[1, 10000], [2, 8000], [3, 5000], [10, 500], [30, 300], [10
   });
   let loading = false;
   let hasSnapshot = false;
+  // 收官 30 分钟后停止自动刷新（留时间给后端补齐最后的成交），之后只在打开页面时取一次
+  const frozen = () => endsAt != null && Date.now() >= endsAt + 30 * 60000;
 
   function rewardForRank(rank) {
     for (const [last, reward] of PRIZE_TIERS) if (rank <= last) return reward;
@@ -236,7 +238,7 @@ const PRIZE_TIERS = [[1, 10000], [2, 8000], [3, 5000], [10, 500], [30, 300], [10
       }
       ranks.add(item.rank);
       return { rank: item.rank, address: item.creator_address, volume: toAmount(item.total_tx_volume) };
-    });
+    }).filter(row => row.volume >= MIN_LIST_VOLUME);  // 交易量不足上榜门槛的地址不上榜
     const traders = Number.isInteger(data.total_trader_count) && data.total_trader_count >= 0 ? data.total_trader_count : null;
     let total = null;
     try { total = toAmount(data.total_tx_volume); } catch {}
@@ -345,7 +347,7 @@ const PRIZE_TIERS = [[1, 10000], [2, 8000], [3, 5000], [10, 500], [30, 300], [10
     updatedAt.textContent = dateFormat.format(now) + '（UTC+8）';
     updatedAt.setAttribute('datetime', now.toISOString());
     hasSnapshot = true;
-    status.textContent = '自动刷新 · 每 30 秒';
+    status.textContent = frozen() ? '活动已结束 · 榜单已定格' : '自动刷新 · 每 30 秒';
     status.dataset.state = 'ready';
   }
 
@@ -394,10 +396,10 @@ const PRIZE_TIERS = [[1, 10000], [2, 8000], [3, 5000], [10, 500], [30, 300], [10
   refreshButton.addEventListener('click', refreshLeaderboard);
   refreshLeaderboard();
   setInterval(() => {
-    if (!document.hidden) refreshLeaderboard();
+    if (!document.hidden && !frozen()) refreshLeaderboard();
   }, 30000);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) refreshLeaderboard();
+    if (!document.hidden && !frozen()) refreshLeaderboard();
   });
 })();
 </script>
