@@ -452,3 +452,26 @@ footer,.footer-event,.social-link{color:#5a6080}
 .rules p{overflow-wrap:anywhere}
 .rules code{font:inherit;font-family:var(--mono);font-size:.92em;color:#fff;word-break:break-all}
 @media(max-width:760px){.rules section{grid-template-columns:minmax(0,1fr)}}
+
+/* 瓜分池达标查询 */
+.pool-check{margin:0 0 22px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.pool-check label{display:block;font-size:16px;font-weight:700;color:var(--ink);margin-bottom:10px}
+.pool-row{display:flex;gap:10px}
+.pool-row input{flex:1;min-width:0;height:46px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:rgba(4,8,40,.55);color:#fff;font:15px var(--mono)}
+.pool-row input::placeholder{color:var(--muted)}
+.pool-row input:focus{outline:2px solid var(--pink);outline-offset:1px;border-color:transparent}
+.pool-row .btn{flex:none;min-width:96px;height:46px;padding:0 20px;border:0;cursor:pointer;font-size:16px}
+.pool-row .btn:disabled{opacity:.6;cursor:wait}
+.pool-result{margin-top:12px;font-size:15px;color:var(--text);line-height:1.7}
+.pool-result .pool-volume{color:#fff;font-weight:700}
+.pool-result .pool-ok{color:#63f0d8;font-weight:650}
+.pool-result .pool-gap{color:#ffcf70}
+.pool-result .pool-hint{color:var(--muted);font-size:13px;margin-top:4px}
+.pool-result[data-kind="error"]{color:#ff9db0}
+@media(max-width:760px){
+  .pool-check{padding:14px}
+  .pool-row{flex-direction:column}
+  .pool-row input{flex:none;width:100%}
+  .pool-row .btn{width:100%}
+}
+

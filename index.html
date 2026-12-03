@@ -830,6 +830,29 @@ footer,.footer-event,.social-link{color:#5a6080}
 .rules code{font:inherit;font-family:var(--mono);font-size:.92em;color:#fff;word-break:break-all}
 @media(max-width:760px){.rules section{grid-template-columns:minmax(0,1fr)}}
 
+/* 瓜分池达标查询 */
+.pool-check{margin:0 0 22px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.pool-check label{display:block;font-size:16px;font-weight:700;color:var(--ink);margin-bottom:10px}
+.pool-row{display:flex;gap:10px}
+.pool-row input{flex:1;min-width:0;height:46px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:rgba(4,8,40,.55);color:#fff;font:15px var(--mono)}
+.pool-row input::placeholder{color:var(--muted)}
+.pool-row input:focus{outline:2px solid var(--pink);outline-offset:1px;border-color:transparent}
+.pool-row .btn{flex:none;min-width:96px;height:46px;padding:0 20px;border:0;cursor:pointer;font-size:16px}
+.pool-row .btn:disabled{opacity:.6;cursor:wait}
+.pool-result{margin-top:12px;font-size:15px;color:var(--text);line-height:1.7}
+.pool-result .pool-volume{color:#fff;font-weight:700}
+.pool-result .pool-ok{color:#63f0d8;font-weight:650}
+.pool-result .pool-gap{color:#ffcf70}
+.pool-result .pool-hint{color:var(--muted);font-size:13px;margin-top:4px}
+.pool-result[data-kind="error"]{color:#ff9db0}
+@media(max-width:760px){
+  .pool-check{padding:14px}
+  .pool-row{flex-direction:column}
+  .pool-row input{flex:none;width:100%}
+  .pool-row .btn{width:100%}
+}
+
+
   </style>
 </head>
 <body>
@@ -881,6 +904,14 @@ footer,.footer-event,.social-link{color:#5a6080}
           </div>
           <div class="act-amount">10,000<span class="unit">U</span></div>
         </div>
+        <form class="pool-check" id="pool-form" novalidate>
+          <label for="pool-address">查询我的地址是否达标</label>
+          <div class="pool-row">
+            <input id="pool-address" name="address" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="42" placeholder="输入钱包地址 0x…" aria-describedby="pool-result">
+            <button type="submit" class="btn btn-cta" id="pool-submit">查询</button>
+          </div>
+          <div class="pool-result" id="pool-result" role="status" aria-live="polite" hidden></div>
+        </form>
         <p class="note">U 为 USDT 计价单位；最终获奖资格以活动结束后的系统及人工审核结果为准。</p>
       </div>
     </section>
@@ -1234,6 +1265,69 @@ const PRIZE_TIERS = [[1, 10000], [2, 8000], [3, 5000], [10, 500], [30, 300], [10
   }, 30000);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && !frozen()) refreshLeaderboard();
+  });
+})();
+</script>
+<script>
+// ===== 瓜分池达标查询：经 studio 中转（按 IP 限速），这里再做格式校验和 3 秒防连点 =====
+(() => {
+  const form = document.getElementById('pool-form');
+  if (!form || !LEADERBOARD_API_URL) { if (form) form.hidden = true; return; }
+  const input = document.getElementById('pool-address');
+  const button = document.getElementById('pool-submit');
+  const out = document.getElementById('pool-result');
+  const fmt = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const timeFmt = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  let lastAt = 0;
+  function show(kind, lines) {
+    out.hidden = false;
+    out.dataset.kind = kind;
+    out.replaceChildren(...lines.map(([cls, text]) => { const p = document.createElement('p'); if (cls) p.className = cls; p.textContent = text; return p; }));
+  }
+  function render(d) {
+    const v = Number(d.total_tx_volume) || 0;
+    const poolMin = Number(d.pool_min_volume) || 200;
+    const rankMin = Number(d.ranking_min_volume) || 500;
+    if (!d.found || v <= 0) {
+      const upcoming = startsAt != null && Date.now() < startsAt;
+      return show('none', [['', upcoming ? '活动尚未开始，开赛后的交易才计入统计。' : '这个地址还没有计入的交易。'],
+        ['pool-hint', '活动期间在 Ave.ai 交易 $OFT 满 ' + poolMin + ' U 即达标瓜分池，满 ' + rankMin + ' U 可冲击排行榜。']]);
+    }
+    const lines = [['pool-volume', '当前有效交易量 ' + fmt.format(v) + ' U']];
+    lines.push(d.pool_qualified ? ['pool-ok', '交易瓜分池：已达标'] : ['pool-gap', '交易瓜分池：还差 ' + fmt.format(Math.max(0, poolMin - v)) + ' U 达标']);
+    const rank = Number.isInteger(d.ranking_rank) ? d.ranking_rank : null;
+    const reward = Number(d.reward) || 0;
+    if (!d.ranking_qualified) lines.push(['pool-gap', '交易量排行榜：还差 ' + fmt.format(Math.max(0, rankMin - v)) + ' U 上榜']);
+    else if (rank && reward > 0) lines.push(['pool-ok', '交易量排行榜：当前第 ' + rank + ' 名，对应奖励 ' + reward.toLocaleString('en-US') + ' U']);
+    else lines.push(['pool-gap', '交易量排行榜：' + (rank ? '当前第 ' + rank + ' 名，' : '') + '暂未进入前 300 名']);
+    const t = d.updated_at ? Date.parse(d.updated_at) : NaN;
+    lines.push(['pool-hint', (Number.isFinite(t) ? '数据更新于 ' + timeFmt.format(new Date(t)) + '（UTC+8），' : '') + '每分钟更新；名次实时变化，最终以活动结束后的审核结果为准。']);
+    show(d.pool_qualified ? 'ok' : 'gap', lines);
+  }
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const address = input.value.trim();
+    if (!/^0x[0-9a-fA-F]{40}$/.test(address)) return show('error', [['', '地址格式不对：请输入 0x 开头、共 42 位的钱包地址。']]);
+    if (Date.now() - lastAt < 3000) return show('error', [['', '查询太快了，请稍等几秒再试。']]);
+    lastAt = Date.now();
+    button.disabled = true;
+    show('loading', [['', '正在查询…']]);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      const res = await fetch(LEADERBOARD_API_URL.replace(/\/+$/, '') + '/address?address=' + encodeURIComponent(address), { headers: { Accept: 'application/json' }, credentials: 'omit', signal: controller.signal });
+      if (res.status === 429) return show('error', [['', '查询太频繁，请 1 分钟后再试。']]);
+      if (res.status === 400) return show('error', [['', '地址格式不对：请输入 0x 开头、共 42 位的钱包地址。']]);
+      if (!res.ok) throw new Error('lookup failed');
+      const json = await res.json();
+      if (!json || json.status !== 1 || !json.data) throw new Error('bad response');
+      render(json.data);
+    } catch {
+      show('error', [['', '暂时无法查询，请稍后重试。']]);
+    } finally {
+      clearTimeout(timer);
+      button.disabled = false;
+    }
   });
 })();
 </script>
