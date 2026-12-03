@@ -117,8 +117,8 @@
 // 开赛时间确定后填写，例如 '2026-12-01T18:00:00+08:00'；留空则页面显示"开赛时间即将公布"。
 const START_AT = '2026-12-05T18:00:00+08:00';  // 12/05 18:00 开赛，10 天后（12/15 18:00）收官
 const DURATION_DAYS = 10;
-// 后端公开榜单接口（地址打码），格式同 OFT 活动；留空则显示占位。结算 CSV 接口含用户数据，不得放进本页面。
-const LEADERBOARD_API_URL = '';
+// 榜单走 studio 中转（上游凭证只在服务器，地址已打码）；留空则显示占位。后端原始接口和结算 CSV 都不得放进本页面。
+const LEADERBOARD_API_URL = 'https://studio.ave.ai/oft2-board';
 // ====================
 
 const startsAt = START_AT ? Date.parse(START_AT) : null;
