@@ -452,3 +452,9 @@ footer,.footer-event,.social-link{color:#5a6080}
 .rules p{overflow-wrap:anywhere}
 .rules code{font:inherit;font-family:var(--mono);font-size:.92em;color:#fff;word-break:break-all}
 @media(max-width:760px){.rules section{grid-template-columns:minmax(0,1fr)}}
+
+/* 活动二：达标人数与预估份额 */
+.pool-live{margin-top:8px;font-size:15px;color:var(--text)}
+.pool-live b{color:#63f0d8;font-weight:750;font-variant-numeric:tabular-nums}
+.pool-live-note{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+
