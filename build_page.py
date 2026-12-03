@@ -11,8 +11,11 @@ TEMPLATE = HERE / 'template-oft.html'  # OFT 交易赛页面原件（已归档�
 CONTRACT = '0x90ba17416946622b37a833580aaebb2512558858'
 TRADE_URL = f'https://ave.ai/token/{CONTRACT}-anubis'
 # (该档最后一名, 单人奖励)
-TIERS = [(1, 10000), (2, 8000), (3, 5000), (10, 500), (30, 300), (100, 50), (300, 20)]
+TIERS = [(1, 6000), (2, 4000), (3, 3000), (10, 500), (30, 300), (100, 50), (300, 20)]
 PUBLIC = 50  # 接口返回前的占位行数
+# $OFT 官方 Ave 社群：拿到 ID 和二维码图片（assets/community-qr.png）后填这里，两样都有才显示入口
+COMMUNITY_ID = ''
+COMMUNITY_QR = HERE / 'assets' / 'community-qr.png'
 
 
 def data_uri(path, mime):
@@ -31,6 +34,18 @@ def label(first, last):
     return f'Top {first}' if first == last else f'{first}–{last}'
 
 
+def community_join():
+    if not (COMMUNITY_ID and COMMUNITY_QR.exists()):
+        return '<p class="join-pending">$OFT 官方 Ave 社群入口将于开赛前在此公布。</p>'
+    return ('<div class="join">'
+            f'<img class="join-qr" src="{data_uri(COMMUNITY_QR, "image/png")}" width="132" height="132" alt="$OFT 官方 Ave 社群二维码">'
+            '<div class="join-text"><p class="join-title">加入 $OFT 官方 Ave 社群</p>'
+            '<p>用 Ave App 扫码，或在 App 社群里搜索社群 ID：</p>'
+            f'<div class="join-id"><code id="community-id">{COMMUNITY_ID}</code>'
+            '<button type="button" class="copy-button" id="copy-community" aria-label="复制社群 ID"><span>复制 ID</span></button></div>'
+            '</div></div>')
+
+
 starts = {last + 1 for last, _ in TIERS[:-1]}
 
 prize_rows, prev, check = [], 0, 0
@@ -41,7 +56,7 @@ for last, amt in TIERS:
         f'<tr class="t{color(first)}"><th scope="row"><span class="tier-name"><span>{label(first, last)}</span></span></th>'
         f'<td>{amt:,}<span class="unit">U</span></td><td>{n}</td><td>{n * amt:,}<span class="unit">U</span></td></tr>')
     prev = last
-assert check == 40000 and prev == 300, (check, prev)
+assert check == 30000 and prev == 300, (check, prev)
 
 board_rows = ''.join(
     f'<tr class="tier{color(r)}{" tier-start" if r in starts else ""}"><th scope="row" class="rank-cell">{r:02d}</th>'
@@ -56,10 +71,10 @@ ave_logo = re.search(r'class="ave-logo" src="(data:[^"]+)"', tpl).group(1)
 head = tpl[:tpl.index("</style>")].replace("content=\"#13294b\"", "content=\"#070b3a\"")
 head = re.sub(r'<title>.*?</title>', '<title>Ave × $OFT 交易狂欢赛 第二季｜50,000 USDT 奖池</title>', head)
 head = re.sub(r'<meta name="description"[^>]*>',
-              '<meta name="description" content="在 Ave.ai 交易 Anubis Chain 官方 $OFT：交易量前 300 名瓜分 40,000 USDT，冠军 10,000 USDT；交易满 200U 瓜分 10,000 USDT。活动时间 2026.12.05 18:00 — 12.15 18:00（UTC+8）。">', head)
+              '<meta name="description" content="在 Ave.ai 交易 Anubis Chain 官方 $OFT：交易量前 300 名瓜分 30,000 USDT，冠军 6,000 USDT；交易满 200U 瓜分 10,000 USDT；加入官方社群并交易满 100U 再分 10,000 USDT。活动时间 2026.12.05 18:00 — 12.15 18:00（UTC+8）。">', head)
 head = re.sub(r'<meta property="og:title"[^>]*>', '<meta property="og:title" content="Ave × $OFT 交易狂欢赛 第二季">', head)
 head = re.sub(r'<meta property="og:description"[^>]*>',
-              '<meta property="og:description" content="50,000 USDT 奖池！交易量前 300 名瓜分 40,000 USDT，冠军独得 10,000 USDT；交易满 200U 瓜分 10,000 USDT。">', head)
+              '<meta property="og:description" content="50,000 USDT 奖池！交易量前 300 名瓜分 30,000 USDT，冠军独得 6,000 USDT；交易满 200U 瓜分 10,000 USDT；加入官方社群交易满 100U 再分 10,000 USDT。">', head)
 
 extra_css = (HERE / 'extra.css').read_text().replace('{{HERO_WIDE}}', data_uri(HERE / 'assets' / 'hero-wide.jpg', 'image/jpeg')).replace('{{HERO_TALL}}', data_uri(HERE / 'assets' / 'hero-tall.jpg', 'image/jpeg'))
 body = (HERE / 'body.src.html').read_text()
@@ -69,6 +84,7 @@ for key, val in {
     'TRADE_URL': TRADE_URL,
     'PRIZE_ROWS': ''.join(prize_rows),
     'BOARD_ROWS': board_rows,
+    'COMMUNITY_JOIN': community_join(),
 }.items():
     body = body.replace('{{' + key + '}}', val)
 assert '{{' not in body
