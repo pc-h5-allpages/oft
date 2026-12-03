@@ -13,9 +13,9 @@ TRADE_URL = f'https://ave.ai/token/{CONTRACT}-anubis'
 # (该档最后一名, 单人奖励)
 TIERS = [(1, 6000), (2, 4000), (3, 3000), (10, 500), (30, 300), (100, 50), (300, 20)]
 PUBLIC = 50  # 接口返回前的占位行数
-# $OFT 官方 Ave 社群：拿到 ID 和二维码图片（assets/community-qr.png）后填这里，两样都有才显示入口
-COMMUNITY_ID = ''
-COMMUNITY_QR = HERE / 'assets' / 'community-qr.png'
+# $OFT 官方 Ave 社群入群卡片（Ave App 生成的分享图，成员数那一行已抹掉）；文件不在就显示「开赛前公布」
+COMMUNITY_NAME = 'Anubis🐱欧皇OFT'
+COMMUNITY_CARD = HERE / 'assets' / 'community-card.jpg'
 
 
 def data_uri(path, mime):
@@ -35,14 +35,16 @@ def label(first, last):
 
 
 def community_join():
-    if not (COMMUNITY_ID and COMMUNITY_QR.exists()):
+    if not COMMUNITY_CARD.exists():
         return '<p class="join-pending">$OFT 官方 Ave 社群入口将于开赛前在此公布。</p>'
     return ('<div class="join">'
-            f'<img class="join-qr" src="{data_uri(COMMUNITY_QR, "image/png")}" width="132" height="132" alt="$OFT 官方 Ave 社群二维码">'
-            '<div class="join-text"><p class="join-title">加入 $OFT 官方 Ave 社群</p>'
-            '<p>用 Ave App 扫码，或在 App 社群里搜索社群 ID：</p>'
-            f'<div class="join-id"><code id="community-id">{COMMUNITY_ID}</code>'
-            '<button type="button" class="copy-button" id="copy-community" aria-label="复制社群 ID"><span>复制 ID</span></button></div>'
+            f'<img class="join-card" id="community-card" src="{data_uri(COMMUNITY_CARD, "image/jpeg")}" width="600" height="795" '
+            f'alt="$OFT 官方 Ave 社群「{COMMUNITY_NAME}」入群二维码">'
+            f'<div class="join-text"><p class="join-title">加入 $OFT 官方 Ave 社群「{COMMUNITY_NAME}」</p>'
+            '<ol class="join-steps"><li>把入群图片保存到相册（手机上长按图片，或点下方按钮）</li>'
+            '<li>打开 Ave App 钱包页，点「扫一扫」识别相册里的图片入群</li>'
+            '<li>活动期间交易 $OFT 满 100 U，收官时仍在群内即可参与平分</li></ol>'
+            '<button type="button" class="copy-button" id="save-community"><span>保存入群图片</span></button>'
             '</div></div>')
 
 
