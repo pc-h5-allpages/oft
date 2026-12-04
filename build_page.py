@@ -86,6 +86,18 @@ ALTERNATES = (f'  <link rel="alternate" hreflang="zh-CN" href="{SITE}">\n  <link
               f'  <link rel="alternate" hreflang="x-default" href="{SITE}">\n')
 
 
+def social_meta(url, image, title, desc, alt):
+    """分享预览：og:url / og:image（Line 出的 1200×600 图，中英各一张，12/04）+ X 大图卡片。"""
+    return (f'  <meta property="og:url" content="{url}">\n'
+            f'  <meta property="og:image" content="{SITE}{image}">\n'
+            '  <meta property="og:image:type" content="image/png">\n'
+            '  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="600">\n'
+            f'  <meta property="og:image:alt" content="{alt}">\n'
+            '  <meta name="twitter:card" content="summary_large_image">\n'
+            f'  <meta name="twitter:title" content="{title}">\n  <meta name="twitter:description" content="{desc}">\n'
+            f'  <meta name="twitter:image" content="{SITE}{image}">\n')
+
+
 def lang_script(here, there, there_url):
     """没手动选过语言时按浏览器语言跳转；?lang= 可强制指定并记住。爬虫不跑脚本，分享预览不受影响。"""
     return ("  <script>(function(){try{var k='oft2-lang',q=new URLSearchParams(location.search).get('lang'),p;"
@@ -95,15 +107,22 @@ def lang_script(here, there, there_url):
             f"if(p==='{there}')location.replace('{there_url}'+location.hash);}}catch(e){{}}}})();</script>\n")
 
 
+OG_ZH_TITLE = 'Ave × $OFT 交易狂欢赛 第二季'
+OG_ZH_DESC = '50,000 USDT 奖池！交易量前 300 名瓜分 30,000 USDT，冠军独得 6,000 USDT；交易满 200U 瓜分 10,000 USDT；加入官方社群交易满 20U 再分 10,000 USDT。'
 head_zh = head.replace('<meta property="og:type" content="website">',
-                       '<meta property="og:type" content="website">\n  <meta property="og:locale" content="zh_CN">\n' + ALTERNATES + lang_script('zh', 'en', 'en/'), 1)
+                       '<meta property="og:type" content="website">\n  <meta property="og:locale" content="zh_CN">\n'
+                       + social_meta(SITE, 'assets/og-zh.png', OG_ZH_TITLE, OG_ZH_DESC, 'Ave × $OFT 交易狂欢赛第二季，50,000 USDT 交易赛总奖池')
+                       + ALTERNATES + lang_script('zh', 'en', 'en/'), 1)
 head_en = head.replace('<html lang="zh-CN">', '<html lang="en">', 1)
 head_en = re.sub(r'<title>.*?</title>', f'<title>{i18n_en.TITLE}</title>', head_en)
 head_en = re.sub(r'<meta name="description"[^>]*>', f'<meta name="description" content="{i18n_en.DESCRIPTION}">', head_en)
 head_en = re.sub(r'<meta property="og:title"[^>]*>', f'<meta property="og:title" content="{i18n_en.OG_TITLE}">', head_en)
 head_en = re.sub(r'<meta property="og:description"[^>]*>', f'<meta property="og:description" content="{i18n_en.OG_DESCRIPTION}">', head_en)
 head_en = head_en.replace('<meta property="og:type" content="website">',
-                          '<meta property="og:type" content="website">\n  <meta property="og:locale" content="en_US">\n' + ALTERNATES + lang_script('en', 'zh', '../'), 1)
+                          '<meta property="og:type" content="website">\n  <meta property="og:locale" content="en_US">\n'
+                          + social_meta(SITE + 'en/', 'assets/og-en.png', i18n_en.OG_TITLE, i18n_en.OG_DESCRIPTION, 'Ave × $OFT Trading Carnival Season 2, 50,000 USDT prize pool')
+                          + ALTERNATES + lang_script('en', 'zh', '../'), 1)
+assert head_zh.count('og:image"') == 1 and 'og-en.png' in head_en and 'og-zh.png' not in head_en
 assert '<html lang="en">' in head_en and 'og:locale' in head_zh and 'og:locale' in head_en
 
 extra_css = (HERE / 'extra.css').read_text().replace('{{HERO_WIDE}}', data_uri(HERE / 'assets' / 'hero-wide.jpg', 'image/jpeg')).replace('{{HERO_TALL}}', data_uri(HERE / 'assets' / 'hero-tall.jpg', 'image/jpeg'))
