@@ -43,7 +43,7 @@ def community_join():
             f'<div class="join-text"><p class="join-title">加入 $OFT 官方 Ave 社群「{COMMUNITY_NAME}」</p>'
             '<ol class="join-steps"><li>把入群图片保存到相册（手机上长按图片，或点下方按钮）</li>'
             '<li>打开 Ave App 钱包页，点「扫一扫」识别相册里的图片入群</li>'
-            '<li>活动期间交易 $OFT 满 100 U，收官时仍在群内即可参与平分</li></ol>'
+            '<li>活动期间交易 $OFT 满 20 U，收官时仍在群内即可参与平分</li></ol>'
             '<button type="button" class="copy-button" id="save-community"><span>保存入群图片</span></button>'
             '</div></div>')
 
@@ -73,10 +73,10 @@ ave_logo = re.search(r'class="ave-logo" src="(data:[^"]+)"', tpl).group(1)
 head = tpl[:tpl.index("</style>")].replace("content=\"#13294b\"", "content=\"#070b3a\"")
 head = re.sub(r'<title>.*?</title>', '<title>Ave × $OFT 交易狂欢赛 第二季｜50,000 USDT 奖池</title>', head)
 head = re.sub(r'<meta name="description"[^>]*>',
-              '<meta name="description" content="在 Ave.ai 交易 Anubis Chain 官方 $OFT：交易量前 300 名瓜分 30,000 USDT，冠军 6,000 USDT；交易满 200U 瓜分 10,000 USDT；加入官方社群并交易满 100U 再分 10,000 USDT。活动时间 2026.12.05 18:00 — 12.15 18:00（UTC+8）。">', head)
+              '<meta name="description" content="在 Ave.ai 交易 Anubis Chain 官方 $OFT：交易量前 300 名瓜分 30,000 USDT，冠军 6,000 USDT；交易满 200U 瓜分 10,000 USDT；加入官方社群并交易满 20U 再分 10,000 USDT。活动时间 2026.12.05 18:00 — 12.15 18:00（UTC+8）。">', head)
 head = re.sub(r'<meta property="og:title"[^>]*>', '<meta property="og:title" content="Ave × $OFT 交易狂欢赛 第二季">', head)
 head = re.sub(r'<meta property="og:description"[^>]*>',
-              '<meta property="og:description" content="50,000 USDT 奖池！交易量前 300 名瓜分 30,000 USDT，冠军独得 6,000 USDT；交易满 200U 瓜分 10,000 USDT；加入官方社群交易满 100U 再分 10,000 USDT。">', head)
+              '<meta property="og:description" content="50,000 USDT 奖池！交易量前 300 名瓜分 30,000 USDT，冠军独得 6,000 USDT；交易满 200U 瓜分 10,000 USDT；加入官方社群交易满 20U 再分 10,000 USDT。">', head)
 
 extra_css = (HERE / 'extra.css').read_text().replace('{{HERO_WIDE}}', data_uri(HERE / 'assets' / 'hero-wide.jpg', 'image/jpeg')).replace('{{HERO_TALL}}', data_uri(HERE / 'assets' / 'hero-tall.jpg', 'image/jpeg'))
 body = (HERE / 'body.src.html').read_text()
