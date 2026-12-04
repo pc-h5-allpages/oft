@@ -26,7 +26,7 @@ PAIRS = [
     ('<a href="#rules">参赛规则</a>', '<a href="#rules">Rules</a>'),
     ('$OFT 官方 X <span', '$OFT on X <span'),
     ('AVE × $OFT · 第二季', 'AVE × $OFT · Season 2'),
-    ('<h1 id="event-title">社区交易狂欢赛</h1>', '<h1 id="event-title">Trading Carnival</h1>'),
+    ('<h1 id="event-title">交易狂欢赛</h1>', '<h1 id="event-title">Trading Carnival</h1>'),
     ('<span>USDT 交易赛总奖池</span>', '<span>USDT total prize pool</span>'),
     ('<em>活动时间</em>2026.12.05 18:00 — 12.15 18:00（UTC+8）', '<em>Event period</em>Dec 5, 2026 18:00 — Dec 15, 18:00 (UTC+8)'),
     ('>去交易 $OFT <span', '>Trade $OFT <span'),
@@ -125,7 +125,7 @@ PAIRS = [
      '<h2 id="notice-title">Notes</h2><dl><div><dt>Compliance</dt><dd>Users must comply with local laws and regulations. The platform is not responsible for any tax or compliance risks arising from participation.</dd></div><div><dt>Data privacy</dt><dd>Trading data is used only for ranking and is not disclosed to third parties without permission.</dd></div><div><dt>Interpretation</dt><dd>Ave.ai reserves the right of final interpretation of this event.</dd></div></dl>'),
 
     # ---------- 页脚 / 底栏 ----------
-    ('<span>$OFT 社区交易狂欢赛 第二季</span>', '<span>$OFT Trading Carnival Season 2</span>'),
+    ('<span>$OFT 交易狂欢赛 第二季</span>', '<span>$OFT Trading Carnival Season 2</span>'),
     ('href="#leaderboard">查看榜单</a>', 'href="#leaderboard">Leaderboard</a>'),
 
     # ---------- 脚本里的文字 ----------
