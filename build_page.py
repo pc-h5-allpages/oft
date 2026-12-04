@@ -1,9 +1,13 @@
-"""生成 index.html（OFT 第二季）：样式沿用 OFT 交易赛模板，版式参照 ryde4.ave.ai（../oft/index.html），正文来自 body.src.html，Logo 全部 base64 内嵌。
+"""生成 index.html（中文）和 en/index.html（英文）：样式沿用 OFT 交易赛模板，正文来自 body.src.html，Logo 全部 base64 内嵌。
+英文版按 i18n_en.py 的对照表逐条替换中文生成；对照表有一条对不上、或替换完还剩中文，构建直接失败。
+语言：顶栏「EN / 中文」切换并记住选择；没选过时按浏览器语言自动进对应版本；?lang=en / ?lang=zh 可强制指定。
 用法：python3 build_page.py
 """
 import base64
 import pathlib
 import re
+
+import i18n_en
 
 HERE = pathlib.Path(__file__).resolve().parent
 TEMPLATE = HERE / 'template-oft.html'  # OFT 交易赛页面原件（已归档到 _archive/oft-race-202611/页面）
@@ -68,6 +72,7 @@ board_rows = ''.join(
 board_rows += (f'<tr class="rest-row tier-start"><td colspan="4">第 {PUBLIC + 1}–300 名奖励见奖励分配表，'
                f'榜单仅公示前 {PUBLIC} 名，最终名次以活动结束后的审核结果为准。</td></tr>')
 
+SITE = 'https://referral-race01.ave.ai/'
 tpl = TEMPLATE.read_text()
 ave_logo = re.search(r'class="ave-logo" src="(data:[^"]+)"', tpl).group(1)
 head = tpl[:tpl.index("</style>")].replace("content=\"#13294b\"", "content=\"#070b3a\"")
@@ -77,6 +82,29 @@ head = re.sub(r'<meta name="description"[^>]*>',
 head = re.sub(r'<meta property="og:title"[^>]*>', '<meta property="og:title" content="Ave × $OFT 交易狂欢赛 第二季">', head)
 head = re.sub(r'<meta property="og:description"[^>]*>',
               '<meta property="og:description" content="50,000 USDT 奖池！交易量前 300 名瓜分 30,000 USDT，冠军独得 6,000 USDT；交易满 200U 瓜分 10,000 USDT；加入官方社群交易满 20U 再分 10,000 USDT。">', head)
+ALTERNATES = (f'  <link rel="alternate" hreflang="zh-CN" href="{SITE}">\n  <link rel="alternate" hreflang="en" href="{SITE}en/">\n'
+              f'  <link rel="alternate" hreflang="x-default" href="{SITE}">\n')
+
+
+def lang_script(here, there, there_url):
+    """没手动选过语言时按浏览器语言跳转；?lang= 可强制指定并记住。爬虫不跑脚本，分享预览不受影响。"""
+    return ("  <script>(function(){try{var k='oft2-lang',q=new URLSearchParams(location.search).get('lang'),p;"
+            "if(q){p=/^zh/i.test(q)?'zh':'en';localStorage.setItem(k,p);}else{p=localStorage.getItem(k);}"
+            "if(!p){var ls=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];"
+            "p=ls.some(function(l){return /^zh/i.test(l)})?'zh':'en';}"
+            f"if(p==='{there}')location.replace('{there_url}'+location.hash);}}catch(e){{}}}})();</script>\n")
+
+
+head_zh = head.replace('<meta property="og:type" content="website">',
+                       '<meta property="og:type" content="website">\n  <meta property="og:locale" content="zh_CN">\n' + ALTERNATES + lang_script('zh', 'en', 'en/'), 1)
+head_en = head.replace('<html lang="zh-CN">', '<html lang="en">', 1)
+head_en = re.sub(r'<title>.*?</title>', f'<title>{i18n_en.TITLE}</title>', head_en)
+head_en = re.sub(r'<meta name="description"[^>]*>', f'<meta name="description" content="{i18n_en.DESCRIPTION}">', head_en)
+head_en = re.sub(r'<meta property="og:title"[^>]*>', f'<meta property="og:title" content="{i18n_en.OG_TITLE}">', head_en)
+head_en = re.sub(r'<meta property="og:description"[^>]*>', f'<meta property="og:description" content="{i18n_en.OG_DESCRIPTION}">', head_en)
+head_en = head_en.replace('<meta property="og:type" content="website">',
+                          '<meta property="og:type" content="website">\n  <meta property="og:locale" content="en_US">\n' + ALTERNATES + lang_script('en', 'zh', '../'), 1)
+assert '<html lang="en">' in head_en and 'og:locale' in head_zh and 'og:locale' in head_en
 
 extra_css = (HERE / 'extra.css').read_text().replace('{{HERO_WIDE}}', data_uri(HERE / 'assets' / 'hero-wide.jpg', 'image/jpeg')).replace('{{HERO_TALL}}', data_uri(HERE / 'assets' / 'hero-tall.jpg', 'image/jpeg'))
 body = (HERE / 'body.src.html').read_text()
@@ -91,6 +119,19 @@ for key, val in {
     body = body.replace('{{' + key + '}}', val)
 assert '{{' not in body
 
-out = head + extra_css + '\n  </style>\n</head>\n' + body
-(HERE / 'index.html').write_text(out)
-print('index.html', len(out), 'bytes')
+# 英文版：逐条替换，一条都不能落空
+body_en = body
+for zh, en in i18n_en.PAIRS:
+    assert zh in body_en, f'英文对照表这条在页面里找不到（中文改过了？）：{zh[:60]}'
+    body_en = body_en.replace(zh, en)
+CJK = re.compile(r'[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]+')
+visible = re.sub(r'data:[^"\')]+', '', body_en)
+visible = re.sub(r'^\s*//.*$|\s//\s.*$', '', visible, flags=re.M)  # 脚本注释不上页面
+left = sorted({m for m in CJK.findall(visible) if not any(m in a or a in m for a in i18n_en.ALLOWED_CJK)})
+assert not left, f'英文版还剩中文：{left}'
+
+for path, h, b in ((HERE / 'index.html', head_zh, body), (HERE / 'en' / 'index.html', head_en, body_en)):
+    path.parent.mkdir(exist_ok=True)
+    out = h + extra_css + '\n  </style>\n</head>\n' + b
+    path.write_text(out)
+    print(path.relative_to(HERE), len(out), 'bytes')

@@ -467,3 +467,10 @@ footer,.footer-event,.social-link{color:#5a6080}
 .join-steps{margin:8px 0 12px;padding-left:20px;font-size:14px;color:var(--text);line-height:1.7}
 @media (max-width:760px){.join,.join-pending{grid-column:1/-1}}
 @media (max-width:560px){.join{flex-direction:column;align-items:stretch}.join-card{width:min(260px,100%);margin:0 auto}.join .copy-button{width:100%;justify-content:center}}
+
+/* 语言切换（中文 / EN），手机上也显示 */
+.lang-switch{flex:none;margin-left:18px;padding:3px 11px;border:1px solid rgba(255,255,255,.38);border-radius:999px;font-size:13px;font-weight:650;line-height:1.5;color:#fff;white-space:nowrap}
+.lang-switch:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+.lang-switch:focus-visible{outline:2px solid #7af2dc;outline-offset:2px}
+@media (max-width:760px){.lang-switch{margin-left:12px}}
+@media (max-width:380px){.lang-switch{margin-left:8px;padding:2px 8px;font-size:12px}}

@@ -5,6 +5,7 @@
     <span class="cross" aria-hidden="true">×</span>
     <span class="partner"><img class="oft-logo" src="{{OFT_LOGO}}" width="32" height="32" alt="OFT 官方 Logo">$OFT</span>
     <nav class="topnav" aria-label="活动导航"><a class="nav-board" href="#leaderboard">交易榜单</a><a href="#rewards">奖励分配</a><a href="#participate">参与方式</a><a href="#rules">参赛规则</a><a href="https://x.com/OFTCAT" target="_blank" rel="noopener noreferrer">$OFT 官方 X <span aria-hidden="true">↗</span></a></nav>
+    <a class="lang-switch" href="en/" hreflang="en" lang="en" data-lang="en" aria-label="Switch to English">EN</a>
   </div></header>
 
   <main id="main">
@@ -185,6 +186,11 @@ document.getElementById('copy-contract').addEventListener('click', async () => {
     selection.addRange(range);
     showToast('请长按或手动复制已选中的合约地址');
   }
+});
+
+// 语言切换：记住用户的选择，下次打开直接进对应语言（head 里的脚本读取）
+document.querySelector('.lang-switch')?.addEventListener('click', e => {
+  try { localStorage.setItem('oft2-lang', e.currentTarget.dataset.lang); } catch {}
 });
 
 document.getElementById('save-community')?.addEventListener('click', () => {
