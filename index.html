@@ -1075,10 +1075,10 @@ document.querySelector('.lang-switch')?.addEventListener('click', e => {
 //   能打开交易页的是 ① 桥接库 WKWebViewJavascriptBridge.callHandler('iosJSAPI', { method: 'routeTo', data: [native 路由] })
 //   和 ② 链接跳完整路由 ave://open/v1?checkLogin=&miniVersion=&url=<urlencode 的 native 路由>；
 //   webkit.messageHandlers.iosJSAPI 不存在，ave://link.ave.ai/kline、native:// 直接跳、旧版 openMarketPage 都不行。
-// 「去交易」在 App 内：有桥用 ①，安卓用 App 注入的 openMarket，都没有用 ②；不回退加载网页版（App 内很慢）。
+// 「去交易」在 App 内：有桥用 ①，安卓用 App 注入的 openMarket，都没有时 iOS 用 ②、安卓用安卓路由文档的 ave://openapp/kline（双端 2.4.0 才统一路由，老功能按各端文档配）；不回退加载网页版（App 内很慢）。
 //   App 外（手机浏览器 / 电脑）不拦截，照常新窗口打开网页版。
 // 「一键入群」只在手机上显示：ave://link.ave.ai/community/group?id=（实测可用）；App 外 2 秒没打开就提示，电脑上用二维码。
-const TRADE = { token: '0x90ba17416946622b37a833580aaebb2512558858', chain: 'anubis', symbol: 'OFT', web: 'https://ave.ai/token/0x90ba17416946622b37a833580aaebb2512558858-anubis', link: 'ave://open/v1?checkLogin=&miniVersion=&url=native%3A%2F%2Fm.ave.ai%2Fkline%2Findex%3Ftoken%3D0x90ba17416946622b37a833580aaebb2512558858%26chain%3Danubis%26symbol%3DOFT', route: 'native://m.ave.ai/kline/index?token=0x90ba17416946622b37a833580aaebb2512558858&chain=anubis&symbol=OFT' };
+const TRADE = { token: '0x90ba17416946622b37a833580aaebb2512558858', chain: 'anubis', symbol: 'OFT', web: 'https://ave.ai/token/0x90ba17416946622b37a833580aaebb2512558858-anubis', link: 'ave://open/v1?checkLogin=&miniVersion=&url=native%3A%2F%2Fm.ave.ai%2Fkline%2Findex%3Ftoken%3D0x90ba17416946622b37a833580aaebb2512558858%26chain%3Danubis%26symbol%3DOFT', android: 'ave://openapp/kline?token=0x90ba17416946622b37a833580aaebb2512558858&chain=anubis', route: 'native://m.ave.ai/kline/index?token=0x90ba17416946622b37a833580aaebb2512558858&chain=anubis&symbol=OFT' };
 const COMMUNITY_LINK = 'ave://link.ave.ai/community/group?id=' + encodeURIComponent('@TGS#2XDDC6S5CF');
 const TIPS = {
   trade: '如未自动打开交易页：$OFT 合约已复制，在 Ave 搜索栏粘贴即可交易',
@@ -1127,7 +1127,8 @@ function openTradeInApp() {
   } catch {}
   if (!inAveApp()) return false;
   quietCopy(TRADE.token);
-  openAndWatch(TRADE.link, 1500, () => showToast(TIPS.trade));
+  // iOS 和安卓路由不同（2.4.0 起才统一）：安卓走安卓路由文档的 ave://openapp/kline，iOS 走完整路由 ave://open/v1（真机测通）
+  openAndWatch(/Android/i.test(navigator.userAgent || '') ? TRADE.android : TRADE.link, 1500, () => showToast(TIPS.trade));
   return true;
 }
 document.addEventListener('click', e => {

@@ -22,6 +22,9 @@ TRADE_URL = f'https://ave.ai/token/{CONTRACT}-{CHAIN}'
 TRADE_DEEPLINK = f'native://m.ave.ai/kline/index?token={CONTRACT}&chain={CHAIN}&symbol=OFT'
 # 没有桥时用「Ave 路由」文档的完整路由 ave://open/v1?...&url=<urlencode 的 native 路由>（12/05 Alex 真机实测 T2 能打开；ave://link.ave.ai/kline 不行）
 TRADE_APP_LINK = 'ave://open/v1?checkLogin=&miniVersion=&url=' + urllib.parse.quote(TRADE_DEEPLINK, safe='')
+# 安卓用安卓自己的路由文档（「Ave url、H5跳转app页面对照表」打开k线页）：技术 12/05 补充——双端 2.4.0 才统一路由，
+# 统一路由只覆盖新版；K 线这类老功能要用各端自己的路由，老版本安卓也能跳
+TRADE_ANDROID_LINK = f'ave://openapp/kline?token={CONTRACT}&chain={CHAIN}'
 COMMUNITY_GROUP_ID = '@TGS#2XDDC6S5CF'
 # (该档最后一名, 单人奖励)
 TIERS = [(1, 6000), (2, 4000), (3, 3000), (10, 500), (30, 300), (100, 50), (300, 20)]
@@ -147,6 +150,7 @@ for key, val in {
     'CONTRACT': CONTRACT,
     'CHAIN': CHAIN,
     'TRADE_APP_LINK': TRADE_APP_LINK,
+    'TRADE_ANDROID_LINK': TRADE_ANDROID_LINK,
     'COMMUNITY_GROUP_ID': COMMUNITY_GROUP_ID,
     'PRIZE_ROWS': ''.join(prize_rows),
     'BOARD_ROWS': board_rows,
