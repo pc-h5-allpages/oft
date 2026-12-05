@@ -65,6 +65,11 @@ PAIRS = [
     ('<li>打开 Ave App 钱包页，点「扫一扫」识别相册里的图片入群</li>', '<li>Open the Wallet page in the Ave App, tap Scan and choose the image from your photos to join</li>'),
     ('<li>活动期间交易 $OFT 满 20 U，收官时仍在群内即可参与平分</li>', '<li>Trade at least $20 of $OFT during the event and stay in the community until the close to get your share</li>'),
     ('<span>保存入群图片</span>', '<span>Save image</span>'),
+    ('打开 Ave App 一键入群 <span aria-hidden="true">↗</span>', 'Join in the Ave App <span aria-hidden="true">↗</span>'),
+    ('<span class="join-or">打不开的话，按下面步骤扫码入群：</span>', '<span class="join-or">If the app doesn’t open, scan to join instead:</span>'),
+    ("trade: '如未自动打开交易页：$OFT 合约已复制，在 Ave 搜索栏粘贴即可交易'", "trade: 'If the trading page didn’t open, the $OFT contract is copied. Paste it into Ave search to trade'"),
+    ("joinApp: '如未自动打开社群：请保存入群图片，在钱包页「扫一扫」入群'", "joinApp: 'If the community didn’t open, save the image and use Scan on the Wallet page to join'"),
+    ("joinWeb: '未检测到 Ave App：请先安装 Ave App，或保存入群图片扫码入群'", "joinWeb: 'Couldn’t open the Ave App. Install it first, or save the image and scan it to join'"),
 
     # ---------- 榜单 ----------
     ('<h2 id="board-title">活动一 · 交易量排名</h2><p id="board-sub">奖励覆盖前 300 名，上榜门槛 500 U；仅统计 Ave.ai 上 Anubis Chain 官方 $OFT 的交易</p>',

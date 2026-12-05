@@ -19,6 +19,9 @@ TRADE_URL = f'https://ave.ai/token/{CONTRACT}-{CHAIN}'
 # 依据技术文档「Ave 路由（1.0.2开始支持）」：App 内用简写路由 native://m.ave.ai/kline/index?token=&chain=&symbol=（安卓 3.0.0 起与 iOS 对齐，
 # 旧的 ave://openapp/kline 不再推荐）。https://tsgrysq47oqo.sg.larksuite.com/wiki/ROJSwaDzTiCmYUkr5KPlqqEogUg
 TRADE_DEEPLINK = f'native://m.ave.ai/kline/index?token={CONTRACT}&chain={CHAIN}&symbol=OFT'
+# H5 里调起用外部 scheme 形式 ave://link.ave.ai/<模块>/<路径>（文档里社群、美股就是这种写法；官方 H5 h5-ave-ios-com / chat-share 也这样拼）
+TRADE_APP_LINK = f'ave://link.ave.ai/kline/index?token={CONTRACT}&chain={CHAIN}&symbol=OFT'
+COMMUNITY_GROUP_ID = '@TGS#2XDDC6S5CF'
 # (该档最后一名, 单人奖励)
 TIERS = [(1, 6000), (2, 4000), (3, 3000), (10, 500), (30, 300), (100, 50), (300, 20)]
 PUBLIC = 50  # 接口返回前的占位行数
@@ -50,6 +53,7 @@ def community_join():
             f'<img class="join-card" id="community-card" src="{data_uri(COMMUNITY_CARD, "image/jpeg")}" width="600" height="795" '
             f'alt="$OFT 官方 Ave 社群「{COMMUNITY_NAME}」入群二维码">'
             f'<div class="join-text"><p class="join-title">加入 $OFT 官方 Ave 社群「{COMMUNITY_NAME}」</p>'
+            '<p class="join-app" id="join-app" hidden><a class="btn btn-cta" id="join-in-app" href="#">打开 Ave App 一键入群 <span aria-hidden="true">↗</span></a><span class="join-or">打不开的话，按下面步骤扫码入群：</span></p>'
             '<ol class="join-steps"><li>把入群图片保存到相册（手机上长按图片，或点下方按钮）</li>'
             '<li>打开 Ave App 钱包页，点「扫一扫」识别相册里的图片入群</li>'
             '<li>活动期间交易 $OFT 满 20 U，收官时仍在群内即可参与平分</li></ol>'
@@ -139,6 +143,8 @@ for key, val in {
     'TRADE_DEEPLINK': TRADE_DEEPLINK,
     'CONTRACT': CONTRACT,
     'CHAIN': CHAIN,
+    'TRADE_APP_LINK': TRADE_APP_LINK,
+    'COMMUNITY_GROUP_ID': COMMUNITY_GROUP_ID,
     'PRIZE_ROWS': ''.join(prize_rows),
     'BOARD_ROWS': board_rows,
     'COMMUNITY_JOIN': community_join(),

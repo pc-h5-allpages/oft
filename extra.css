@@ -474,3 +474,6 @@ footer,.footer-event,.social-link{color:#5a6080}
 .lang-switch:focus-visible{outline:2px solid #7af2dc;outline-offset:2px}
 @media (max-width:760px){.lang-switch{margin-left:12px}}
 @media (max-width:380px){.lang-switch{margin-left:8px;padding:2px 8px;font-size:12px}}
+
+.join-app{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:10px 0 4px}.join-app[hidden]{display:none}.join-or{font-size:14px;opacity:.75}
+@media (max-width:560px){.join-app .btn{width:100%;justify-content:center}}
