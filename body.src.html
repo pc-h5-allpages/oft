@@ -45,7 +45,7 @@
           <div class="act-main">
             <h3>交易瓜分池</h3>
             <p>活动期间在 Ave.ai 交易 $OFT 满 <strong>200 U</strong>（买入金额加上卖出金额），即可按达标人数平分奖池，无需进入排行榜。</p>
-            <p class="pool-live" id="pool-live" role="status" aria-live="polite" hidden></p>
+            <div class="live-stat" id="pool-live" role="status" aria-live="polite" hidden></div>
           </div>
           <div class="act-amount">10,000<span class="unit">U</span></div>
         </div>
@@ -54,7 +54,7 @@
           <div class="act-main">
             <h3>社群激励</h3>
             <p>加入 $OFT 官方 Ave 社群，活动期间在 Ave.ai 交易 $OFT 满 <strong>20 U</strong>（买入金额加上卖出金额），收官时仍在群内，即可按达标人数平分奖池。</p>
-            <p class="pool-live" id="community-live" role="status" aria-live="polite" hidden></p>
+            <div class="live-stat" id="community-live" role="status" aria-live="polite" hidden></div>
           </div>
           <div class="act-amount">10,000<span class="unit">U</span></div>
           {{COMMUNITY_JOIN}}
@@ -344,8 +344,9 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
         throw new Error('Bad row');
       }
       ranks.add(item.rank);
-      return { rank: item.rank, address: item.creator_address, volume: toAmount(item.total_tx_volume) };
-    }).filter(row => row.volume >= MIN_LIST_VOLUME);  // 交易量不足上榜门槛的地址不上榜
+      const volume = toAmount(item.total_tx_volume);
+      return { rank: item.rank, address: item.creator_address, volume, locked: volume < MIN_LIST_VOLUME };
+    }).filter(row => row.volume > 0);  // 12/05 起交易额 > 0 的都显示；不满上榜门槛的标 locked（奖励置灰、提示满 500 U 解锁）
     const traders = Number.isInteger(data.total_trader_count) && data.total_trader_count >= 0 ? data.total_trader_count : null;
     let total = null;
     try { total = toAmount(data.total_tx_volume); } catch {}
@@ -355,7 +356,7 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
     const poolQualified = Number.isInteger(data.pool_qualified_count) && data.pool_qualified_count >= 0 ? data.pool_qualified_count : null;
     // 活动三：后端每 10 分钟查一轮群成员；还没查过（checked_at 为空）时不显示，避免开赛初期误显示 0 人
     const community = Number.isInteger(data.community_qualified_count) && data.community_qualified_count >= 0 && data.community_checked_at
-      ? { n: data.community_qualified_count, final: data.community_final === true } : null;
+      ? { n: data.community_qualified_count, final: data.community_final === true, checkedAt: Date.parse(data.community_checked_at) } : null;
     return { rows, traders, total, publicRanks, poolQualified, community };
   }
 
@@ -395,6 +396,14 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
     const reward = document.createElement('td');
     reward.className = 'numeric reward-cell';
     reward.textContent = countFormat.format(rewardForRank(position)) + ' U';
+    if (row && row.locked) {
+      tr.classList.add('row-locked');
+      reward.classList.add('reward-locked');
+      const tip = document.createElement('span');
+      tip.className = 'lock-tip';
+      tip.textContent = '满 500 U 解锁';
+      reward.append(tip);
+    }
     tr.append(rank, wallet, volume, reward);
     return tr;
   }
@@ -431,29 +440,56 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
     }
   }
 
-  // 活动二：当前达标人数与按人数平分的预估份额（开赛前不显示；人数按地址计，最终以核验去重后为准）
+  // 活动二 / 活动三：实时数据卡（实时标识 + 达标人数 + 每人约得 + 更新时间），数字变化时闪一下，像榜单自动刷新
+  // 活动二人数按地址计、随榜单每 30 秒刷新；活动三人数按 Ave 账户计、社群成员约每 10 分钟核对一次；最终都以核验去重后为准
+  const clockFormat = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  const moneyParts = v => { const u = document.createElement('small'); u.textContent = 'U'; return [volumeFormat.format(v), u]; };
+  function renderLive(el, o) {
+    if (!el) return;
+    if (o == null || startsAt == null || Date.now() < startsAt) { el.hidden = true; return; }
+    const make = (tag, cls, text) => { const x = document.createElement(tag); x.className = cls; if (text != null) x.textContent = text; return x; };
+    if (!el.firstChild) {
+      const head = make('div', 'ls-head');
+      head.append(make('span', 'ls-dot'), make('span', 'ls-tag'), make('span', 'ls-time'));
+      const grid = make('div', 'ls-grid');
+      for (const k of ['n', 'each']) {
+        const item = make('div', 'ls-item');
+        item.append(make('b', 'ls-num ls-' + k), make('span', 'ls-label ls-' + k + '-label'));
+        grid.append(item);
+      }
+      el.append(head, grid, make('p', 'ls-note'));
+    }
+    el.hidden = false;
+    el.dataset.state = o.final ? 'final' : 'live';
+    el.querySelector('.ls-tag').textContent = o.final ? o.finalTag : '实时';
+    el.querySelector('.ls-time').textContent = o.time ? o.timeLabel + clockFormat.format(o.time) : '';
+    const set = (sel, parts) => {
+      const node = el.querySelector(sel);
+      const before = node.textContent;
+      node.replaceChildren(...parts);
+      if (before && before !== node.textContent) { node.classList.remove('ls-bump'); void node.offsetWidth; node.classList.add('ls-bump'); }
+    };
+    set('.ls-n', [countFormat.format(o.n)]);
+    set('.ls-each', o.n > 0 ? moneyParts(o.prize / o.n) : ['—']);
+    el.querySelector('.ls-n-label').textContent = '当前达标人数';
+    el.querySelector('.ls-each-label').textContent = '按当前人数每人约得';
+    el.querySelector('.ls-note').textContent = o.n > 0 ? o.note : o.emptyNote;
+  }
   const poolLive = document.getElementById('pool-live');
   function renderPool(n) {
-    if (!poolLive) return;
-    if (n == null || startsAt == null || Date.now() < startsAt) { poolLive.hidden = true; return; }
-    poolLive.hidden = false;
-    if (n === 0) { poolLive.textContent = '目前还没有地址达标，交易满 200 U 即可参与瓜分。'; return; }
-    const strong = text => { const b = document.createElement('b'); b.textContent = text; return b; };
-    poolLive.replaceChildren('当前已达标 ', strong(countFormat.format(n)), ' 人，按当前人数每人约 ', strong(volumeFormat.format(POOL_PRIZE / n)), ' U',
-      Object.assign(document.createElement('span'), { className: 'pool-live-note', textContent: '人数随交易实时变化，最终以活动结束后核验的人数为准' }));
+    renderLive(poolLive, n == null ? null : {
+      n, prize: POOL_PRIZE, final: frozen(), finalTag: '已定格', time: Date.now(), timeLabel: '更新于 ',
+      note: '人数随交易实时变化，最终以活动结束后核验的人数为准',
+      emptyNote: '目前还没有地址达标，交易满 200 U 即可参与瓜分。',
+    });
   }
-
-  // 活动三：社群激励当前达标人数（在官方社群内且交易满 20 U 的 Ave 账户，核验去重前）与预估份额
   const communityLive = document.getElementById('community-live');
   function renderCommunity(c) {
-    if (!communityLive) return;
-    if (c == null || startsAt == null || Date.now() < startsAt) { communityLive.hidden = true; return; }
-    communityLive.hidden = false;
-    if (c.n === 0) { communityLive.textContent = '目前还没有用户达标，加入社群并交易满 20 U 即可参与瓜分。'; return; }
-    const strong = text => { const b = document.createElement('b'); b.textContent = text; return b; };
-    communityLive.replaceChildren('当前已达标 ', strong(countFormat.format(c.n)), ' 人，按当前人数每人约 ', strong(volumeFormat.format(COMMUNITY_PRIZE / c.n)), ' U',
-      Object.assign(document.createElement('span'), { className: 'pool-live-note',
-        textContent: c.final ? '已按收官时（12/15 18:00）的社群成员定稿，最终以核验后的人数为准' : '社群成员约每 10 分钟核对一次，收官时仍在群内才计入，最终以核验后的人数为准' }));
+    renderLive(communityLive, c == null ? null : {
+      n: c.n, prize: COMMUNITY_PRIZE, final: c.final, finalTag: '已定稿', time: Number.isFinite(c.checkedAt) ? c.checkedAt : null, timeLabel: '核对于 ',
+      note: c.final ? '已按收官时（12/15 18:00）的社群成员定稿，最终以核验后的人数为准' : '社群成员约每 10 分钟核对一次，收官时仍在群内才计入，最终以核验后的人数为准',
+      emptyNote: '目前还没有用户达标，加入社群并交易满 20 U 即可参与瓜分。',
+    });
   }
 
   function setEmptyCopy() {
@@ -470,7 +506,7 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
     const shown = snapshot.publicRanks;
     for (let position = 1; position <= shown; position++) fragment.append(buildRow(position, rowsByRank.get(position)));
     if (shown < TOTAL_PRIZE_RANKS) fragment.append(buildRestRow(shown));
-    renderThresholds(snapshot, rowsByRank);
+    renderThresholds(snapshot, new Map(snapshot.rows.filter(row => !row.locked).map(row => [row.rank, row])));  // 门槛只按已达 500 U 的名次算
     boardSub.textContent = (shown >= TOTAL_PRIZE_RANKS ? '公示全部 300 个获奖名次' : '榜单公示前 ' + shown + ' 名，奖励覆盖前 300 名') + '，上榜门槛 500 U；仅统计 Ave.ai 上 Anubis Chain 官方 $OFT 的交易';
     scrollHint.textContent = '在榜单内上下滑动查看前 ' + shown + ' 名';
     table.setAttribute('aria-label', '交易量排名，公示前 ' + shown + ' 名');
