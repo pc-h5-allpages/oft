@@ -237,11 +237,22 @@ function withIosBridge(cb) {
 }
 if (iosBridgeAvailable()) { try { withIosBridge(() => {}); } catch {} }
 
+// iOS Ave Wallet Pro（CPWebViewController）桥接文档：window.webkit.messageHandlers.iosJSAPI.postMessage({ method, data })，
+// 路由跳转用 routeTo([路由地址])，路由地址按「Ave 路由」文档写 native://m.ave.ai/kline/index?token=&chain=&symbol=
+function iosRouteTo(url) {
+  const h = window.webkit?.messageHandlers?.iosJSAPI;
+  if (h?.postMessage) { h.postMessage({ method: 'routeTo', data: [url] }); return true; }
+  // 只有桥接库、没有旧版注入入口时才按新版 routeTo 调（旧版 Ave App 走下面的 openMarketPage）
+  if (window.WKWebViewJavascriptBridge?.callHandler && !window.webkit?.messageHandlers?.iOS_Native_InjectJavascript) { window.WKWebViewJavascriptBridge.callHandler('iosJSAPI', { method: 'routeTo', data: [url] }, () => {}); return true; }
+  return false;
+}
 function openTradeInApp() {
   try {
+    if (iosRouteTo(TRADE.route)) return true;
     if (typeof window._tw_?.openMarketPage === 'function') { window._tw_.openMarketPage(TRADE.token, TRADE.symbol, TRADE.chain); return true; }
     if (typeof window.main?.openMarket === 'function') { window.main.openMarket(TRADE.token, TRADE.chain); return true; }
-    if (iosBridgeAvailable()) {
+    if (window.webkit?.messageHandlers?.iOS_Native_InjectJavascript) {
+      // 旧版 Ave App（m.ave.ai 官方 H5 的写法）
       withIosBridge(bridge => bridge.callHandler('iosJSAPI', { method: 'openMarketPage', data: [TRADE.token, TRADE.chain, TRADE.symbol] }, () => {}));
       return true;
     }
@@ -279,6 +290,7 @@ if (/[?&]appdebug=1/.test(location.search)) {
     tw_keys: window._tw_ ? Object.keys(window._tw_).slice(0, 40) : null,
     main_openMarket: typeof window.main?.openMarket,
     main_keys: window.main ? Object.keys(window.main).slice(0, 40) : null,
+    ios_iosJSAPI: !!window.webkit?.messageHandlers?.iosJSAPI,
     ios_InjectJavascript: !!window.webkit?.messageHandlers?.iOS_Native_InjectJavascript,
     WKWebViewJavascriptBridge: !!window.WKWebViewJavascriptBridge,
     flutter: !!window.flutter_inappwebview,
@@ -297,6 +309,14 @@ if (/[?&]appdebug=1/.test(location.search)) {
     const a = Object.assign(document.createElement('a'), { href, textContent: label });
     a.style.cssText = 'display:block;margin:6px 0;padding:10px;border:1px solid #9f9;border-radius:6px;color:#9f9;text-decoration:none';
     box.append(a);
+  });
+  [['R1 iosJSAPI routeTo native://kline', () => iosRouteTo(TRADE.route)],
+   ['R2 iosJSAPI routeTo ave://open/v1', () => iosRouteTo(full)],
+   ['R3 iosJSAPI openWebKline', () => window.webkit?.messageHandlers?.iosJSAPI?.postMessage({ method: 'openWebKline', data: [TRADE.token, TRADE.chain, TRADE.symbol] })]].forEach(([label, fn]) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: label });
+    b.style.cssText = 'display:block;width:100%;text-align:left;margin:6px 0;padding:10px;border:1px solid #ff9;border-radius:6px;background:none;color:#ff9;font:inherit';
+    b.addEventListener('click', () => { try { showToast(label + ': ' + fn()); } catch (err) { showToast(label + ' error: ' + err); } });
+    box.append(b);
   });
   document.body.prepend(box);
 }
