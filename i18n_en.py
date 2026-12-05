@@ -62,7 +62,7 @@ PAIRS = [
     ('<p class="join-title">加入 $OFT 官方 Ave 社群「', '<p class="join-title">Join the official $OFT Ave community “'),
     ('」</p>', '”</p>'),
     ('<li>把入群图片保存到相册（手机上长按图片，或点下方按钮）</li>', '<li>Save this image to your photos (long-press it on your phone, or tap the button below)</li>'),
-    ('<li>打开 Ave App 钱包页，点「扫一扫」识别相册里的图片入群</li>', '<li>Open the Wallet page in the Ave App, tap Scan and choose the image from your photos to join</li>'),
+    ('<li>打开 <b>Ave 手机 App 钱包页</b>，点「扫一扫」识别相册里的图片入群（微信、手机相机扫码无法加入）</li>', '<li>Open the <b>Wallet page in the Ave mobile app</b>, tap Scan and pick the image from your photos (WeChat or your phone camera won’t work)</li>'),
     ('<li>活动期间交易 $OFT 满 20 U，收官时仍在群内即可参与平分</li>', '<li>Trade at least $20 of $OFT during the event and stay in the community until the close to get your share</li>'),
     ('<span>保存入群图片</span>', '<span>Save image</span>'),
     ('打开 Ave App 一键入群 <span aria-hidden="true">↗</span>', 'Join in the Ave App <span aria-hidden="true">↗</span>'),

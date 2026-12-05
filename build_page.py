@@ -28,7 +28,9 @@ TIERS = [(1, 6000), (2, 4000), (3, 3000), (10, 500), (30, 300), (100, 50), (300,
 PUBLIC = 50  # 接口返回前的占位行数
 # $OFT 官方 Ave 社群入群卡片（Ave App 生成的分享图，成员数那一行已抹掉）；文件不在就显示「开赛前公布」
 COMMUNITY_NAME = 'Anubis🐱欧皇OFT'
-COMMUNITY_CARD = HERE / 'assets' / 'community-card.jpg'
+# 入群卡片：Ave App 社群分享卡 + 底部「Ave 手机 App 钱包页面扫码加入」提示（oft-s2/promo/make_community_card.py 生成；12/05 领导要求，防止当成微信扫码）
+COMMUNITY_CARD = HERE / 'assets' / 'community-card-scan.jpg'
+COMMUNITY_CARD_EN = HERE / 'assets' / 'community-card-scan-en.jpg'
 
 
 def data_uri(path, mime):
@@ -51,12 +53,12 @@ def community_join():
     if not COMMUNITY_CARD.exists():
         return '<p class="join-pending">$OFT 官方 Ave 社群入口将于开赛前在此公布。</p>'
     return ('<div class="join">'
-            f'<img class="join-card" id="community-card" src="{data_uri(COMMUNITY_CARD, "image/jpeg")}" width="600" height="795" '
+            f'<img class="join-card" id="community-card" src="{data_uri(COMMUNITY_CARD, "image/jpeg")}" width="600" height="910" '
             f'alt="$OFT 官方 Ave 社群「{COMMUNITY_NAME}」入群二维码">'
             f'<div class="join-text"><p class="join-title">加入 $OFT 官方 Ave 社群「{COMMUNITY_NAME}」</p>'
             '<p class="join-app" id="join-app" hidden><a class="btn btn-cta" id="join-in-app" href="#">打开 Ave App 一键入群 <span aria-hidden="true">↗</span></a><span class="join-or">打不开的话，按下面步骤扫码入群：</span></p>'
             '<ol class="join-steps"><li>把入群图片保存到相册（手机上长按图片，或点下方按钮）</li>'
-            '<li>打开 Ave App 钱包页，点「扫一扫」识别相册里的图片入群</li>'
+            '<li>打开 <b>Ave 手机 App 钱包页</b>，点「扫一扫」识别相册里的图片入群（微信、手机相机扫码无法加入）</li>'
             '<li>活动期间交易 $OFT 满 20 U，收官时仍在群内即可参与平分</li></ol>'
             '<button type="button" class="copy-button" id="save-community"><span>保存入群图片</span></button>'
             '</div></div>')
@@ -155,6 +157,10 @@ assert '{{' not in body
 
 # 英文版：逐条替换，一条都不能落空
 body_en = body
+# 英文版换英文提示的入群卡片
+_zh_card, _en_card = data_uri(COMMUNITY_CARD, 'image/jpeg'), data_uri(COMMUNITY_CARD_EN, 'image/jpeg')
+assert body_en.count(_zh_card) == 1
+body_en = body_en.replace(_zh_card, _en_card)
 for zh, en in i18n_en.PAIRS:
     assert zh in body_en, f'英文对照表这条在页面里找不到（中文改过了？）：{zh[:60]}'
     body_en = body_en.replace(zh, en)
