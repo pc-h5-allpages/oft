@@ -13,7 +13,12 @@ HERE = pathlib.Path(__file__).resolve().parent
 TEMPLATE = HERE / 'template-oft.html'  # OFT 交易赛页面原件（已归档到 _archive/oft-race-202611/页面）
 
 CONTRACT = '0x90ba17416946622b37a833580aaebb2512558858'
-TRADE_URL = f'https://ave.ai/token/{CONTRACT}-anubis'
+CHAIN = 'anubis'
+TRADE_URL = f'https://ave.ai/token/{CONTRACT}-{CHAIN}'
+# 在 Ave App 内打开时改走 App 原生路由，直接进 $OFT K 线/交易页。
+# 依据技术文档「Ave 路由（1.0.2开始支持）」：App 内用简写路由 native://m.ave.ai/kline/index?token=&chain=&symbol=（安卓 3.0.0 起与 iOS 对齐，
+# 旧的 ave://openapp/kline 不再推荐）。https://tsgrysq47oqo.sg.larksuite.com/wiki/ROJSwaDzTiCmYUkr5KPlqqEogUg
+TRADE_DEEPLINK = f'native://m.ave.ai/kline/index?token={CONTRACT}&chain={CHAIN}&symbol=OFT'
 # (该档最后一名, 单人奖励)
 TIERS = [(1, 6000), (2, 4000), (3, 3000), (10, 500), (30, 300), (100, 50), (300, 20)]
 PUBLIC = 50  # 接口返回前的占位行数
@@ -131,6 +136,7 @@ for key, val in {
     'AVE_LOGO': ave_logo,
     'OFT_LOGO': data_uri(HERE / 'assets' / 'oft-logo.jpg', 'image/jpeg'),
     'TRADE_URL': TRADE_URL,
+    'TRADE_DEEPLINK': TRADE_DEEPLINK,
     'PRIZE_ROWS': ''.join(prize_rows),
     'BOARD_ROWS': board_rows,
     'COMMUNITY_JOIN': community_join(),

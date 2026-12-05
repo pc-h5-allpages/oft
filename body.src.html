@@ -16,7 +16,7 @@
         <h1 id="event-title">交易狂欢赛</h1>
         <p class="hero-pool"><b>50,000</b><span>USDT 交易赛总奖池</span></p>
         <p class="hero-time"><em>活动时间</em>2026.12.05 18:00 — 12.15 18:00（UTC+8）</p>
-        <div class="actions"><a class="btn btn-cta" href="{{TRADE_URL}}" target="_blank" rel="noopener noreferrer">去交易 $OFT <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" href="#rewards">查看活动详情 <span aria-hidden="true">↓</span></a></div>
+        <div class="actions"><a class="btn btn-cta" href="{{TRADE_URL}}" data-trade target="_blank" rel="noopener noreferrer">去交易 $OFT <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" href="#rewards">查看活动详情 <span aria-hidden="true">↓</span></a></div>
       </div>
   </div></section>
 
@@ -26,7 +26,7 @@
     <code class="ts-addr" title="0x90ba17416946622b37a833580aaebb2512558858">0x90ba…8858</code>
     <button type="button" class="ts-copy" onclick="document.getElementById('copy-contract').click()">复制合约</button>
     <span class="ts-scope">仅统计在 Ave.ai 交易 Anubis Chain 官方 $OFT</span>
-    <a class="ts-trade" href="{{TRADE_URL}}" target="_blank" rel="noopener noreferrer">去交易 ↗</a>
+    <a class="ts-trade" href="{{TRADE_URL}}" data-trade target="_blank" rel="noopener noreferrer">去交易 ↗</a>
   </div></div>
 
   <div class="wrap content">
@@ -98,7 +98,7 @@
           <div class="contract-head"><strong class="contract-name"><img src="{{OFT_LOGO}}" width="28" height="28" alt="OFT Logo">$OFT 官方合约</strong><span class="network">Anubis Chain</span></div>
           <div class="contract-row"><code id="contract-address">0x90ba17416946622b37a833580aaebb2512558858</code><button type="button" class="copy-button" id="copy-contract" aria-label="复制 OFT 合约地址"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></svg><span>复制合约</span></button></div>
         </div>
-        <div class="participate-foot"><p>请核对网络与完整合约地址，其他网络或非官方合约的交易不计入统计。</p><a class="btn btn-cta" href="{{TRADE_URL}}" target="_blank" rel="noopener noreferrer">去 Ave 交易 $OFT <span aria-hidden="true">↗</span></a></div>
+        <div class="participate-foot"><p>请核对网络与完整合约地址，其他网络或非官方合约的交易不计入统计。</p><a class="btn btn-cta" href="{{TRADE_URL}}" data-trade target="_blank" rel="noopener noreferrer">去 Ave 交易 $OFT <span aria-hidden="true">↗</span></a></div>
       </div>
     </section>
 
@@ -123,7 +123,7 @@
     <a class="social-link" href="https://x.com/OFTCAT_" target="_blank" rel="noopener noreferrer">$OFT 官方 X <span aria-hidden="true">↗</span></a>
   </div></footer>
 
-  <div class="mobile-action"><a class="btn btn-secondary" href="#leaderboard">查看榜单</a><a class="btn btn-cta" href="{{TRADE_URL}}" target="_blank" rel="noopener noreferrer">去 Ave 交易 $OFT <span aria-hidden="true">↗</span></a></div>
+  <div class="mobile-action"><a class="btn btn-secondary" href="#leaderboard">查看榜单</a><a class="btn btn-cta" href="{{TRADE_URL}}" data-trade target="_blank" rel="noopener noreferrer">去 Ave 交易 $OFT <span aria-hidden="true">↗</span></a></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 // ===== 活动配置 =====
@@ -193,6 +193,16 @@ document.getElementById('copy-contract').addEventListener('click', async () => {
 document.querySelector('.lang-switch')?.addEventListener('click', e => {
   try { localStorage.setItem('oft2-lang', e.currentTarget.dataset.lang); } catch {}
 });
+
+// 在 Ave App 内打开（UA 含 Ave.ai / ChainPulse，判断方式同 m.ave.ai 官方 H5）：「去交易」改走 App 原生路由 native://m.ave.ai/kline/index，
+// 直接进 $OFT K 线/交易页（技术文档「Ave 路由」，App 1.0.2 起支持）；外部浏览器保持网页链接不变
+if (/Ave\.ai|ChainPulse/i.test(navigator.userAgent || '')) {
+  document.querySelectorAll('a[data-trade]').forEach(a => {
+    a.href = '{{TRADE_DEEPLINK}}';
+    a.removeAttribute('target');
+    a.removeAttribute('rel');
+  });
+}
 
 document.getElementById('save-community')?.addEventListener('click', () => {
   const a = Object.assign(document.createElement('a'), { href: document.getElementById('community-card').src, download: 'OFT官方社群入群二维码.jpg' });
