@@ -1085,6 +1085,15 @@ const TIPS = {
   joinWeb: 'Couldn’t open the Ave App. Install it first, or save the image and scan it to join',
 };
 const UA = navigator.userAgent || '';
+// 临时排查（12/05）：App 内页面最下方显示排查面板，记录每次点击走了哪条路径、有没有报错
+const DEBUG_LOG = [];
+function dbg(msg) {
+  DEBUG_LOG.push(new Date().toTimeString().slice(0, 8) + ' ' + msg);
+  const el = document.getElementById('app-debug-log');
+  if (el) el.textContent = DEBUG_LOG.slice(-30).join('\n');
+}
+window.addEventListener('error', e => dbg('error: ' + e.message));
+window.addEventListener('unhandledrejection', e => dbg('rejection: ' + (e.reason && e.reason.message || e.reason)));
 const inAveApp = () => /Ave\.ai|ChainPulse/i.test(navigator.userAgent || '');
 const isMobile = /iPhone|iPad|iPod|Android/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
 const goApp = url => (window.__aveGoHook || (u => { window.location.href = u; }))(url);
@@ -1116,30 +1125,34 @@ if (iosBridgeAvailable()) { try { withIosBridge(() => {}); } catch {} }
 // 路由跳转用 routeTo([路由地址])，路由地址按「Ave 路由」文档写 native://m.ave.ai/kline/index?token=&chain=&symbol=
 function iosRouteTo(url) {
   const h = window.webkit?.messageHandlers?.iosJSAPI;
-  if (h?.postMessage) { h.postMessage({ method: 'routeTo', data: [url] }); return true; }
+  if (h?.postMessage) { dbg('iosJSAPI.postMessage routeTo ' + url); h.postMessage({ method: 'routeTo', data: [url] }); dbg('postMessage returned'); return true; }
   // 只有桥接库、没有旧版注入入口时才按新版 routeTo 调（旧版 Ave App 走下面的 openMarketPage）
-  if (window.WKWebViewJavascriptBridge?.callHandler && !window.webkit?.messageHandlers?.iOS_Native_InjectJavascript) { window.WKWebViewJavascriptBridge.callHandler('iosJSAPI', { method: 'routeTo', data: [url] }, () => {}); return true; }
+  if (window.WKWebViewJavascriptBridge?.callHandler && !window.webkit?.messageHandlers?.iOS_Native_InjectJavascript) { dbg('bridge.callHandler routeTo ' + url); window.WKWebViewJavascriptBridge.callHandler('iosJSAPI', { method: 'routeTo', data: [url] }, r => dbg('routeTo response: ' + JSON.stringify(r))); return true; }
   return false;
 }
 function openTradeInApp() {
   try {
     if (iosRouteTo(TRADE.route)) return true;
-    if (typeof window._tw_?.openMarketPage === 'function') { window._tw_.openMarketPage(TRADE.token, TRADE.symbol, TRADE.chain); return true; }
-    if (typeof window.main?.openMarket === 'function') { window.main.openMarket(TRADE.token, TRADE.chain); return true; }
+    if (typeof window._tw_?.openMarketPage === 'function') { dbg('_tw_.openMarketPage'); window._tw_.openMarketPage(TRADE.token, TRADE.symbol, TRADE.chain); return true; }
+    if (typeof window.main?.openMarket === 'function') { dbg('main.openMarket'); window.main.openMarket(TRADE.token, TRADE.chain); return true; }
     if (window.webkit?.messageHandlers?.iOS_Native_InjectJavascript) {
       // 旧版 Ave App（m.ave.ai 官方 H5 的写法）
+      dbg('old bridge openMarketPage');
       withIosBridge(bridge => bridge.callHandler('iosJSAPI', { method: 'openMarketPage', data: [TRADE.token, TRADE.chain, TRADE.symbol] }, () => {}));
       return true;
     }
-  } catch {}
+  } catch (err) { dbg('trade error: ' + err); }
   if (!inAveApp()) return false;
+  dbg('no bridge, goApp ' + TRADE.link);
   quietCopy(TRADE.token);
   openAndWatch(TRADE.link, 1500, () => showToast(TIPS.trade));
   return true;
 }
 document.addEventListener('click', e => {
   const a = e.target.closest?.('a[data-trade]');
-  if (a && openTradeInApp()) e.preventDefault();
+  if (!a) return;
+  dbg('click trade button');
+  if (openTradeInApp()) e.preventDefault();
 });
 
 (() => {
@@ -1156,44 +1169,75 @@ document.addEventListener('click', e => {
   });
 })();
 
-if (/[?&]appdebug=1/.test(location.search)) {
+// 排查面板：App 内自动显示在页面最下方（App 没有地址栏，没法加 ?appdebug=1），App 外加 ?appdebug=1 才显示。查清后删掉。
+if (inAveApp() || /[?&]appdebug=1/.test(location.search)) {
+  const mh = window.webkit?.messageHandlers;
+  const probe = {};
+  ['iosJSAPI', 'iOS_Native_InjectJavascript', 'jsBridge', 'JSBridge', 'nativeBridge', 'callNative', 'ave', 'AveBridge', 'routeTo', 'native', 'bridge'].forEach(k => {
+    try { if (mh && mh[k]) probe[k] = typeof mh[k].postMessage; } catch (err) { probe[k] = 'err'; }
+  });
   const info = {
+    url: location.href,
     ua: navigator.userAgent,
     inAveApp: inAveApp(),
     isMobile,
-    tw_openMarketPage: typeof window._tw_?.openMarketPage,
-    tw_keys: window._tw_ ? Object.keys(window._tw_).slice(0, 40) : null,
-    main_openMarket: typeof window.main?.openMarket,
-    main_keys: window.main ? Object.keys(window.main).slice(0, 40) : null,
-    ios_iosJSAPI: !!window.webkit?.messageHandlers?.iosJSAPI,
-    ios_InjectJavascript: !!window.webkit?.messageHandlers?.iOS_Native_InjectJavascript,
+    webkit: !!window.webkit,
+    messageHandlers: !!mh,
+    messageHandlers_keys: mh ? Object.keys(mh) : null,
+    handlers_found: probe,
     WKWebViewJavascriptBridge: !!window.WKWebViewJavascriptBridge,
+    WKWVJBCallbacks: !!window.WKWVJBCallbacks,
+    tw_keys: window._tw_ ? Object.keys(window._tw_).slice(0, 40) : null,
+    main_keys: window.main ? Object.keys(window.main).slice(0, 40) : null,
     flutter: !!window.flutter_inappwebview,
     reactNative: !!window.ReactNativeWebView,
+    window_bridge_like: Object.keys(window).filter(k => /bridge|native|jsapi|ave|app|webkit|android|ios/i.test(k)).slice(0, 40),
   };
   const box = document.createElement('div');
   box.id = 'app-debug';
-  box.style.cssText = 'position:relative;z-index:9;margin:16px;padding:12px;background:#000;color:#9f9;font:12px/1.4 monospace;border-radius:8px';
+  box.style.cssText = 'position:relative;z-index:9;margin:16px 16px 110px;padding:12px;background:#000;color:#9f9;font:12px/1.4 monospace;border-radius:8px';
+  const title = Object.assign(document.createElement('p'), { textContent: 'DEBUG (temporary) - screenshot this whole box' });
+  title.style.cssText = 'margin:0 0 8px;color:#fff;font-weight:700';
   const pre = Object.assign(document.createElement('pre'), { textContent: JSON.stringify(info, null, 1) });
   pre.style.cssText = 'white-space:pre-wrap;word-break:break-all;margin:0 0 10px';
-  box.append(pre);
+  const log = Object.assign(document.createElement('pre'), { id: 'app-debug-log', textContent: DEBUG_LOG.join('\n') || '(click log)' });
+  log.style.cssText = 'white-space:pre-wrap;word-break:break-all;margin:0 0 10px;padding:8px;border:1px dashed #9f9;color:#fff';
+  box.append(title, pre, log);
   const full = 'ave://open/v1?checkLogin=&miniVersion=&url=' + encodeURIComponent(TRADE.route);
-  [['T1 trade ave://link.ave.ai/kline', TRADE.link], ['T2 trade ave://open/v1 full route', full], ['T3 trade native://', TRADE.route],
-   ['T4 trade ave://openapp/kline (old)', 'ave://openapp/kline?token=' + TRADE.token + '&chain=' + TRADE.chain],
-   ['C1 community ave://link.ave.ai/community/group', COMMUNITY_LINK]].forEach(([label, href]) => {
-    const a = Object.assign(document.createElement('a'), { href, textContent: label });
-    a.style.cssText = 'display:block;margin:6px 0;padding:10px;border:1px solid #9f9;border-radius:6px;color:#9f9;text-decoration:none';
-    box.append(a);
-  });
-  [['R1 iosJSAPI routeTo native://kline', () => iosRouteTo(TRADE.route)],
-   ['R2 iosJSAPI routeTo ave://open/v1', () => iosRouteTo(full)],
-   ['R3 iosJSAPI openWebKline', () => window.webkit?.messageHandlers?.iosJSAPI?.postMessage({ method: 'openWebKline', data: [TRADE.token, TRADE.chain, TRADE.symbol] })]].forEach(([label, fn]) => {
+  const post = (method, data) => {
+    const h = window.webkit?.messageHandlers?.iosJSAPI;
+    if (!h) return 'no iosJSAPI';
+    h.postMessage(data === undefined ? { method } : { method, data });
+    return 'posted';
+  };
+  const viaLib = (method, data) => {
+    if (!window.WKWebViewJavascriptBridge) return 'no WKWebViewJavascriptBridge';
+    window.WKWebViewJavascriptBridge.callHandler('iosJSAPI', { method, data }, r => dbg(method + ' response: ' + JSON.stringify(r)));
+    return 'called';
+  };
+  [['R1 postMessage routeTo [native://kline]', () => post('routeTo', [TRADE.route])],
+   ['R2 postMessage routeTo [ave://open/v1 full]', () => post('routeTo', [full])],
+   ['R3 postMessage routeTo [ave://link.ave.ai/kline]', () => post('routeTo', [TRADE.link])],
+   ['R4 postMessage routeTo "native://kline" (string)', () => post('routeTo', TRADE.route)],
+   ['R5 postMessage openWebKline [token, chain, symbol]', () => post('openWebKline', [TRADE.token, TRADE.chain, TRADE.symbol])],
+   ['R6 postMessage appJumpBrowser [true, web url]', () => post('appJumpBrowser', [true, TRADE.web])],
+   ['R7 postMessage appGetVersion', () => post('appGetVersion')],
+   ['R8 bridge lib routeTo [native://kline]', () => viaLib('routeTo', [TRADE.route])],
+   ['R9 bridge lib appGetVersion', () => viaLib('appGetVersion', [])]].forEach(([label, fn]) => {
     const b = Object.assign(document.createElement('button'), { type: 'button', textContent: label });
     b.style.cssText = 'display:block;width:100%;text-align:left;margin:6px 0;padding:10px;border:1px solid #ff9;border-radius:6px;background:none;color:#ff9;font:inherit';
-    b.addEventListener('click', () => { try { showToast(label + ': ' + fn()); } catch (err) { showToast(label + ' error: ' + err); } });
+    b.addEventListener('click', () => { try { dbg(label + ' -> ' + fn()); } catch (err) { dbg(label + ' error: ' + err); } });
     box.append(b);
   });
-  document.body.prepend(box);
+  [['T1 link ave://link.ave.ai/kline', TRADE.link], ['T2 link ave://open/v1 full route', full], ['T3 link native://kline', TRADE.route],
+   ['T4 link ave://openapp/kline (old)', 'ave://openapp/kline?token=' + TRADE.token + '&chain=' + TRADE.chain],
+   ['C1 link community (works)', COMMUNITY_LINK]].forEach(([label, href]) => {
+    const a = Object.assign(document.createElement('a'), { href, textContent: label });
+    a.style.cssText = 'display:block;margin:6px 0;padding:10px;border:1px solid #9f9;border-radius:6px;color:#9f9;text-decoration:none';
+    a.addEventListener('click', () => dbg('tap ' + label));
+    box.append(a);
+  });
+  document.body.append(box);
 }
 
 document.getElementById('save-community')?.addEventListener('click', () => {
