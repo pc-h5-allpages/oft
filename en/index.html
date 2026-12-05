@@ -893,6 +893,28 @@ footer,.footer-event,.social-link{color:#5a6080}
 .board-table .reward-cell.reward-locked{color:var(--muted);font-weight:600}
 .lock-tip{display:block;margin-top:1px;font-size:11.5px;font-weight:500;color:var(--muted);opacity:.85;white-space:nowrap}
 
+/* 我的交易量（App 内） */
+.my-panel{padding:20px 22px;border:1px solid rgba(63,228,198,.4);border-radius:14px;background:linear-gradient(180deg,rgba(25,211,174,.12),rgba(25,211,174,.03))}
+.my-panel[hidden]{display:none}
+.my-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.my-head h2{font-size:20px;margin:0}
+.my-addr{font-size:13px;color:var(--muted);background:none;padding:0}
+.my-time{margin-left:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.my-grid{display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:24px;margin-top:14px;align-items:start}
+.my-main{display:flex;flex-direction:column;gap:4px}
+.my-main b{font-size:36px;line-height:1.1;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.my-main b small{font-size:16px;color:#3fe4c6;margin-left:4px}
+.my-main span{font-size:13px;color:var(--muted)}
+.my-main .my-rank{color:#3fe4c6;font-weight:700;font-size:14px}
+.my-goals{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.my-goal-head{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--text)}
+.my-goal-head b{font-weight:600;color:var(--muted);text-align:right}
+.my-goals li.is-ok .my-goal-head b{color:#3fe4c6}
+.my-bar{display:block;height:6px;margin-top:6px;border-radius:3px;background:rgba(140,150,255,.18);overflow:hidden}
+.my-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#19d3ae,#3fe4c6)}
+.my-panel .my-note{margin:14px 0 0;font-size:12.5px;color:var(--muted)}
+@media (max-width:720px){.my-panel{padding:16px}.my-grid{grid-template-columns:1fr;gap:16px}.my-main b{font-size:30px}.my-goal-head{font-size:13.5px}}
+
   </style>
 </head>
 <body>
@@ -927,6 +949,15 @@ footer,.footer-event,.social-link{color:#5a6080}
   </div></div>
 
   <div class="wrap content">
+
+    <section id="my-stats" class="panel my-panel" aria-labelledby="my-title" hidden>
+      <div class="my-head"><span class="ls-dot" aria-hidden="true"></span><h2 id="my-title">My volume</h2><code class="my-addr" id="my-addr"></code><span class="my-time" id="my-time"></span></div>
+      <div class="my-grid">
+        <div class="my-main"><b id="my-volume">—</b><span>Your event volume (buys + sells)</span><span class="my-rank" id="my-rank"></span></div>
+        <ul class="my-goals" id="my-goals"></ul>
+      </div>
+      <p class="my-note">Based on the wallet currently selected in the Ave app, updated about every minute. Final results follow post-event verification</p>
+    </section>
 
     <section id="rewards" class="panel" aria-labelledby="rewards-title">
       <div class="panel-head"><div><h2 id="rewards-title">Rewards</h2><p>Three independent rewards. Qualify for all three and you get all three.</p></div><a class="head-link" href="#leaderboard">View leaderboard</a></div>
@@ -1471,6 +1502,92 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
   }, 30000);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && !frozen()) refreshLeaderboard();
+  });
+})();
+
+// ===== 我的交易量（12/05）：仅在 Ave App 内、能从 App 取到当前钱包地址时显示 =====
+// 地址来源：iOS 桥接库 iosJSAPI getWalletAddress（「ave Wallet Pro Ios BridgeMethod.md」），取不到再试 appGetCache('currentAccount')；
+// 安卓 / 其它注入对象 window.main、window._tw_ 的 getWalletAddress / appGetCache('currentAccount')（官方 H5 写法）。3 秒取不到就不显示。
+// 数据：studio 中转 /oft2-board/me?address=（转发 Bleach oft2_trade_address，返回打码地址；nginx 按 IP 限流）。
+const MY_TXT = {
+  rankOn: (r, reward) => 'Rank #' + r + ' on the leaderboard' + (reward > 0 ? ', est. $' + reward.toLocaleString('en-US') : ''),
+  rankAll: r => '#' + r + ' overall',
+  board: 'Leaderboard', pool: 'Trading Pool', community: 'Community Reward',
+  boardOk: (r, reward) => 'Ranked #' + r + (reward > 0 ? ' · est. $' + reward.toLocaleString('en-US') : ''),
+  need: (x, min) => '$' + x + ' to go (needs $' + min + ')',
+  poolOk: 'Qualified for the $10,000 split',
+  communityOk: 'Volume met. Stay in the community until the close',
+  updated: 'Updated ',
+};
+(() => {
+  const panel = document.getElementById('my-stats');
+  if (!panel || !inAveApp() || !LEADERBOARD_API_URL) return;
+  const fmt2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmt0 = new Intl.NumberFormat('en-US');
+  const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const pick = v => { const m = String(v && typeof v === 'object' ? JSON.stringify(v) : v || '').match(/0x[0-9a-fA-F]{40}/); return m ? m[0] : null; };
+  function getAppWallet() {
+    return new Promise(resolve => {
+      let done = false;
+      const finish = v => { if (!done) { done = true; resolve(v); } };
+      setTimeout(() => finish(null), 3000);
+      try {
+        for (const o of [window.main, window._tw_]) {
+          if (typeof o?.getWalletAddress === 'function') { const a = pick(o.getWalletAddress()); if (a) return finish(a); }
+          if (typeof o?.appGetCache === 'function') { const a = pick(o.appGetCache('currentAccount')); if (a) return finish(a); }
+        }
+      } catch {}
+      if (typeof iosBridgeAvailable === 'function' && iosBridgeAvailable()) {
+        try {
+          withIosBridge(b => b.callHandler('iosJSAPI', { method: 'getWalletAddress' }, r => {
+            const a = pick(r);
+            if (a) return finish(a);
+            b.callHandler('iosJSAPI', { method: 'appGetCache', data: ['currentAccount'] }, r2 => finish(pick(r2)));
+          }));
+        } catch { finish(null); }
+      } else finish(null);
+    });
+  }
+  const goal = (label, vol, min, okText) => {
+    const li = document.createElement('li');
+    const ok = vol >= min;
+    li.className = ok ? 'is-ok' : '';
+    const head = document.createElement('div');
+    head.className = 'my-goal-head';
+    const name = document.createElement('span'); name.textContent = label;
+    const st = document.createElement('b'); st.textContent = ok ? okText : MY_TXT.need(fmt2.format(Math.max(0, min - vol)), fmt0.format(min));
+    head.append(name, st);
+    const bar = document.createElement('span'); bar.className = 'my-bar';
+    const fill = document.createElement('i'); fill.style.width = Math.min(100, vol / min * 100).toFixed(1) + '%';
+    bar.append(fill);
+    li.append(head, bar);
+    return li;
+  };
+  async function load(addr) {
+    try {
+      const res = await fetch(LEADERBOARD_API_URL + '/me?address=' + addr, { cache: 'no-store' });
+      const json = await res.json();
+      if (!res.ok || json.status !== 1 || !json.data) return;
+      const d = json.data;
+      const vol = Number(d.total_tx_volume) || 0;
+      const reward = Number(d.reward) || 0;
+      document.getElementById('my-addr').textContent = d.creator_address || '';
+      document.getElementById('my-volume').replaceChildren('$' + fmt2.format(vol));
+      document.getElementById('my-rank').textContent = d.rank ? (d.ranking_rank ? MY_TXT.rankOn(d.ranking_rank, reward) : MY_TXT.rankAll(d.rank)) : '';
+      const t = Date.parse(d.updated_at);
+      document.getElementById('my-time').textContent = Number.isFinite(t) ? MY_TXT.updated + clock.format(t) : '';
+      document.getElementById('my-goals').replaceChildren(
+        goal(MY_TXT.board, vol, Number(d.ranking_min_volume) || 500, d.ranking_rank ? MY_TXT.boardOk(d.ranking_rank, reward) : ''),
+        goal(MY_TXT.pool, vol, Number(d.pool_min_volume) || 200, MY_TXT.poolOk),
+        goal(MY_TXT.community, vol, 20, MY_TXT.communityOk));
+      panel.hidden = false;
+    } catch {}
+  }
+  if (startsAt != null && Date.now() < startsAt) return;
+  getAppWallet().then(addr => {
+    if (!addr) return;
+    load(addr);
+    const timer = setInterval(() => { if (endsAt != null && Date.now() > endsAt + 30 * 60000) return clearInterval(timer); if (!document.hidden) load(addr); }, 60000);
   });
 })();
 </script>

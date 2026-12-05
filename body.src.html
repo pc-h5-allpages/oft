@@ -31,6 +31,15 @@
 
   <div class="wrap content">
 
+    <section id="my-stats" class="panel my-panel" aria-labelledby="my-title" hidden>
+      <div class="my-head"><span class="ls-dot" aria-hidden="true"></span><h2 id="my-title">我的交易量</h2><code class="my-addr" id="my-addr"></code><span class="my-time" id="my-time"></span></div>
+      <div class="my-grid">
+        <div class="my-main"><b id="my-volume">—</b><span>活动累计交易量（买入 + 卖出）</span><span class="my-rank" id="my-rank"></span></div>
+        <ul class="my-goals" id="my-goals"></ul>
+      </div>
+      <p class="my-note">按 Ave App 当前钱包地址统计，约每分钟更新；最终以活动结束后的核验结果为准</p>
+    </section>
+
     <section id="rewards" class="panel" aria-labelledby="rewards-title">
       <div class="panel-head"><div><h2 id="rewards-title">奖励分配</h2><p>三项活动相互独立，符合条件可同时领取</p></div><a class="head-link" href="#leaderboard">查看交易榜单</a></div>
       <div class="panel-body">
@@ -574,6 +583,92 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
   }, 30000);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && !frozen()) refreshLeaderboard();
+  });
+})();
+
+// ===== 我的交易量（12/05）：仅在 Ave App 内、能从 App 取到当前钱包地址时显示 =====
+// 地址来源：iOS 桥接库 iosJSAPI getWalletAddress（「ave Wallet Pro Ios BridgeMethod.md」），取不到再试 appGetCache('currentAccount')；
+// 安卓 / 其它注入对象 window.main、window._tw_ 的 getWalletAddress / appGetCache('currentAccount')（官方 H5 写法）。3 秒取不到就不显示。
+// 数据：studio 中转 /oft2-board/me?address=（转发 Bleach oft2_trade_address，返回打码地址；nginx 按 IP 限流）。
+const MY_TXT = {
+  rankOn: (r, reward) => '排行榜第 ' + r + ' 名' + (reward > 0 ? '，预计奖励 ' + reward.toLocaleString('en-US') + ' U' : ''),
+  rankAll: r => '全场第 ' + r + ' 名',
+  board: '排行榜', pool: '交易瓜分池', community: '社群激励',
+  boardOk: (r, reward) => '已上榜 · 第 ' + r + ' 名' + (reward > 0 ? ' · 预计 ' + reward.toLocaleString('en-US') + ' U' : ''),
+  need: (x, min) => '还差 ' + x + ' U（满 ' + min + ' U）',
+  poolOk: '已达标，参与平分 10,000 U',
+  communityOk: '交易已满 20 U，收官时在官方社群内即可',
+  updated: '更新于 ',
+};
+(() => {
+  const panel = document.getElementById('my-stats');
+  if (!panel || !inAveApp() || !LEADERBOARD_API_URL) return;
+  const fmt2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmt0 = new Intl.NumberFormat('en-US');
+  const clock = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const pick = v => { const m = String(v && typeof v === 'object' ? JSON.stringify(v) : v || '').match(/0x[0-9a-fA-F]{40}/); return m ? m[0] : null; };
+  function getAppWallet() {
+    return new Promise(resolve => {
+      let done = false;
+      const finish = v => { if (!done) { done = true; resolve(v); } };
+      setTimeout(() => finish(null), 3000);
+      try {
+        for (const o of [window.main, window._tw_]) {
+          if (typeof o?.getWalletAddress === 'function') { const a = pick(o.getWalletAddress()); if (a) return finish(a); }
+          if (typeof o?.appGetCache === 'function') { const a = pick(o.appGetCache('currentAccount')); if (a) return finish(a); }
+        }
+      } catch {}
+      if (typeof iosBridgeAvailable === 'function' && iosBridgeAvailable()) {
+        try {
+          withIosBridge(b => b.callHandler('iosJSAPI', { method: 'getWalletAddress' }, r => {
+            const a = pick(r);
+            if (a) return finish(a);
+            b.callHandler('iosJSAPI', { method: 'appGetCache', data: ['currentAccount'] }, r2 => finish(pick(r2)));
+          }));
+        } catch { finish(null); }
+      } else finish(null);
+    });
+  }
+  const goal = (label, vol, min, okText) => {
+    const li = document.createElement('li');
+    const ok = vol >= min;
+    li.className = ok ? 'is-ok' : '';
+    const head = document.createElement('div');
+    head.className = 'my-goal-head';
+    const name = document.createElement('span'); name.textContent = label;
+    const st = document.createElement('b'); st.textContent = ok ? okText : MY_TXT.need(fmt2.format(Math.max(0, min - vol)), fmt0.format(min));
+    head.append(name, st);
+    const bar = document.createElement('span'); bar.className = 'my-bar';
+    const fill = document.createElement('i'); fill.style.width = Math.min(100, vol / min * 100).toFixed(1) + '%';
+    bar.append(fill);
+    li.append(head, bar);
+    return li;
+  };
+  async function load(addr) {
+    try {
+      const res = await fetch(LEADERBOARD_API_URL + '/me?address=' + addr, { cache: 'no-store' });
+      const json = await res.json();
+      if (!res.ok || json.status !== 1 || !json.data) return;
+      const d = json.data;
+      const vol = Number(d.total_tx_volume) || 0;
+      const reward = Number(d.reward) || 0;
+      document.getElementById('my-addr').textContent = d.creator_address || '';
+      document.getElementById('my-volume').replaceChildren(fmt2.format(vol), Object.assign(document.createElement('small'), { textContent: 'U' }));
+      document.getElementById('my-rank').textContent = d.rank ? (d.ranking_rank ? MY_TXT.rankOn(d.ranking_rank, reward) : MY_TXT.rankAll(d.rank)) : '';
+      const t = Date.parse(d.updated_at);
+      document.getElementById('my-time').textContent = Number.isFinite(t) ? MY_TXT.updated + clock.format(t) : '';
+      document.getElementById('my-goals').replaceChildren(
+        goal(MY_TXT.board, vol, Number(d.ranking_min_volume) || 500, d.ranking_rank ? MY_TXT.boardOk(d.ranking_rank, reward) : ''),
+        goal(MY_TXT.pool, vol, Number(d.pool_min_volume) || 200, MY_TXT.poolOk),
+        goal(MY_TXT.community, vol, 20, MY_TXT.communityOk));
+      panel.hidden = false;
+    } catch {}
+  }
+  if (startsAt != null && Date.now() < startsAt) return;
+  getAppWallet().then(addr => {
+    if (!addr) return;
+    load(addr);
+    const timer = setInterval(() => { if (endsAt != null && Date.now() > endsAt + 30 * 60000) return clearInterval(timer); if (!document.hidden) load(addr); }, 60000);
   });
 })();
 </script>
