@@ -137,6 +137,8 @@ for key, val in {
     'OFT_LOGO': data_uri(HERE / 'assets' / 'oft-logo.jpg', 'image/jpeg'),
     'TRADE_URL': TRADE_URL,
     'TRADE_DEEPLINK': TRADE_DEEPLINK,
+    'CONTRACT': CONTRACT,
+    'CHAIN': CHAIN,
     'PRIZE_ROWS': ''.join(prize_rows),
     'BOARD_ROWS': board_rows,
     'COMMUNITY_JOIN': community_join(),

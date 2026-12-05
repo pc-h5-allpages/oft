@@ -1066,14 +1066,65 @@ document.querySelector('.lang-switch')?.addEventListener('click', e => {
   try { localStorage.setItem('oft2-lang', e.currentTarget.dataset.lang); } catch {}
 });
 
-// 在 Ave App 内打开（UA 含 Ave.ai / ChainPulse，判断方式同 m.ave.ai 官方 H5）：「去交易」改走 App 原生路由 native://m.ave.ai/kline/index，
-// 直接进 $OFT K 线/交易页（技术文档「Ave 路由」，App 1.0.2 起支持）；外部浏览器保持网页链接不变
-if (/Ave\.ai|ChainPulse/i.test(navigator.userAgent || '')) {
-  document.querySelectorAll('a[data-trade]').forEach(a => {
-    a.href = 'native://m.ave.ai/kline/index?token=0x90ba17416946622b37a833580aaebb2512558858&chain=anubis&symbol=OFT';
-    a.removeAttribute('target');
-    a.removeAttribute('rel');
-  });
+// ===== 「去交易」在 Ave App 内直接打开原生 $OFT K 线/交易页 =====
+// 写法照搬 m.ave.ai 官方 H5（pc-h5-allpages/h5-ave-ios-com）里代币行点击的逻辑，按顺序试 App 注入的桥：
+//   1. window._tw_.openMarketPage(token, symbol, chain)
+//   2. 安卓 window.main.openMarket(token, chain)
+//   3. iOS WKWebViewJavascriptBridge.callHandler('iosJSAPI', { method: 'openMarketPage', data: [token, chain, symbol] })
+//   4. UA 像 App 内但没找到桥：先试原生路由 native://m.ave.ai/kline/index（技术文档「Ave 路由」），0.8 秒后仍在本页就当前窗口打开网页版
+// App 外（手机浏览器 / 电脑）不拦截，照常新窗口打开网页链接。
+// 排查：链接加 ?appdebug=1，页面底部显示 App 注入了哪些桥（真机点不动时截图给开发）。
+const TRADE = { token: '0x90ba17416946622b37a833580aaebb2512558858', chain: 'anubis', symbol: 'OFT', web: 'https://ave.ai/token/0x90ba17416946622b37a833580aaebb2512558858-anubis', route: 'native://m.ave.ai/kline/index?token=0x90ba17416946622b37a833580aaebb2512558858&chain=anubis&symbol=OFT' };
+const inAveApp = () => /Ave\.ai|ChainPulse/i.test(navigator.userAgent || '');
+const iosBridgeAvailable = () => !!(window.WKWebViewJavascriptBridge || window.webkit?.messageHandlers?.iOS_Native_InjectJavascript);
+function withIosBridge(cb) {
+  if (window.WKWebViewJavascriptBridge) return cb(window.WKWebViewJavascriptBridge);
+  if (window.WKWVJBCallbacks) return window.WKWVJBCallbacks.push(cb);
+  window.WKWVJBCallbacks = [cb];
+  window.webkit?.messageHandlers?.iOS_Native_InjectJavascript?.postMessage(null);
+}
+// 和官方 H5 一样，进页面就先让 iOS 注入桥，点击时直接可用
+if (iosBridgeAvailable()) { try { withIosBridge(() => {}); } catch {} }
+
+function openTradeInApp() {
+  try {
+    if (typeof window._tw_?.openMarketPage === 'function') { window._tw_.openMarketPage(TRADE.token, TRADE.symbol, TRADE.chain); return true; }
+    if (typeof window.main?.openMarket === 'function') { window.main.openMarket(TRADE.token, TRADE.chain); return true; }
+    if (iosBridgeAvailable()) {
+      withIosBridge(bridge => bridge.callHandler('iosJSAPI', { method: 'openMarketPage', data: [TRADE.token, TRADE.chain, TRADE.symbol] }, () => {}));
+      return true;
+    }
+  } catch {}
+  if (!inAveApp()) return false;
+  let left = false;
+  const leave = () => { left = true; };
+  window.addEventListener('pagehide', leave, { once: true });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) left = true; }, { once: true });
+  try { window.location.href = TRADE.route; } catch {}
+  setTimeout(() => { if (!left && !document.hidden) window.location.href = TRADE.web; }, 800);
+  return true;
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('a[data-trade]');
+  if (a && openTradeInApp()) e.preventDefault();
+});
+
+if (/[?&]appdebug=1/.test(location.search)) {
+  const info = {
+    ua: navigator.userAgent,
+    inAveApp: inAveApp(),
+    tw_openMarketPage: typeof window._tw_?.openMarketPage,
+    tw_keys: window._tw_ ? Object.keys(window._tw_).slice(0, 40) : null,
+    main_openMarket: typeof window.main?.openMarket,
+    main_keys: window.main ? Object.keys(window.main).slice(0, 40) : null,
+    ios_InjectJavascript: !!window.webkit?.messageHandlers?.iOS_Native_InjectJavascript,
+    WKWebViewJavascriptBridge: !!window.WKWebViewJavascriptBridge,
+    flutter: !!window.flutter_inappwebview,
+    reactNative: !!window.ReactNativeWebView,
+  };
+  const pre = Object.assign(document.createElement('pre'), { id: 'app-debug', textContent: JSON.stringify(info, null, 1) });
+  pre.style.cssText = 'position:relative;z-index:9;margin:16px;padding:12px;background:#000;color:#9f9;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all;border-radius:8px';
+  document.body.prepend(pre);
 }
 
 document.getElementById('save-community')?.addEventListener('click', () => {
