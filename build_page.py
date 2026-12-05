@@ -4,6 +4,7 @@
 用法：python3 build_page.py
 """
 import base64
+import urllib.parse
 import pathlib
 import re
 
@@ -19,8 +20,8 @@ TRADE_URL = f'https://ave.ai/token/{CONTRACT}-{CHAIN}'
 # 依据技术文档「Ave 路由（1.0.2开始支持）」：App 内用简写路由 native://m.ave.ai/kline/index?token=&chain=&symbol=（安卓 3.0.0 起与 iOS 对齐，
 # 旧的 ave://openapp/kline 不再推荐）。https://tsgrysq47oqo.sg.larksuite.com/wiki/ROJSwaDzTiCmYUkr5KPlqqEogUg
 TRADE_DEEPLINK = f'native://m.ave.ai/kline/index?token={CONTRACT}&chain={CHAIN}&symbol=OFT'
-# H5 里调起用外部 scheme 形式 ave://link.ave.ai/<模块>/<路径>（文档里社群、美股就是这种写法；官方 H5 h5-ave-ios-com / chat-share 也这样拼）
-TRADE_APP_LINK = f'ave://link.ave.ai/kline/index?token={CONTRACT}&chain={CHAIN}&symbol=OFT'
+# 没有桥时用「Ave 路由」文档的完整路由 ave://open/v1?...&url=<urlencode 的 native 路由>（12/05 Alex 真机实测 T2 能打开；ave://link.ave.ai/kline 不行）
+TRADE_APP_LINK = 'ave://open/v1?checkLogin=&miniVersion=&url=' + urllib.parse.quote(TRADE_DEEPLINK, safe='')
 COMMUNITY_GROUP_ID = '@TGS#2XDDC6S5CF'
 # (该档最后一名, 单人奖励)
 TIERS = [(1, 6000), (2, 4000), (3, 3000), (10, 500), (30, 300), (100, 50), (300, 20)]

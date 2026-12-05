@@ -196,12 +196,13 @@ document.querySelector('.lang-switch')?.addEventListener('click', e => {
 
 // ===== 「去交易」「一键入群」调起 Ave App 原生页 =====
 // 依据技术文档「Ave 路由（1.0.2开始支持）」https://tsgrysq47oqo.sg.larksuite.com/wiki/ROJSwaDzTiCmYUkr5KPlqqEogUg
-// H5 调起用外部 scheme：ave://link.ave.ai/kline/index?token=&chain=&symbol=（K 线/交易页）、ave://link.ave.ai/community/group?id=（社群）。
-// 「去交易」在 App 内：先试 App 注入的桥（官方 H5 代币行点击写法：_tw_.openMarketPage / 安卓 main.openMarket / iOS iosJSAPI openMarketPage），
-//   没有桥就走上面的路由；不再回退加载网页版（App 内加载很慢）。点击时顺手复制合约，1.5 秒后还在本页就提示粘贴搜索。
+// 和「ave Wallet Pro Ios BridgeMethod.md」（交易赛测试 SOP 里），12/05 Alex 用 iPhone Ave Wallet Pro 实测：
+//   能打开交易页的是 ① 桥接库 WKWebViewJavascriptBridge.callHandler('iosJSAPI', { method: 'routeTo', data: [native 路由] })
+//   和 ② 链接跳完整路由 ave://open/v1?checkLogin=&miniVersion=&url=<urlencode 的 native 路由>；
+//   webkit.messageHandlers.iosJSAPI 不存在，ave://link.ave.ai/kline、native:// 直接跳、旧版 openMarketPage 都不行。
+// 「去交易」在 App 内：有桥用 ①，安卓用 App 注入的 openMarket，都没有用 ②；不回退加载网页版（App 内很慢）。
 //   App 外（手机浏览器 / 电脑）不拦截，照常新窗口打开网页版。
-// 「一键入群」只在手机上显示：App 内直接跳社群；手机浏览器先试调起 App（同官方社群分享页 chat-share，2 秒没离开就提示），电脑上用二维码。
-// 排查：链接加 ?appdebug=1，页面顶部显示 App 注入了哪些桥，并给出几种跳转写法的测试按钮。
+// 「一键入群」只在手机上显示：ave://link.ave.ai/community/group?id=（实测可用）；App 外 2 秒没打开就提示，电脑上用二维码。
 const TRADE = { token: '{{CONTRACT}}', chain: '{{CHAIN}}', symbol: 'OFT', web: '{{TRADE_URL}}', link: '{{TRADE_APP_LINK}}', route: '{{TRADE_DEEPLINK}}' };
 const COMMUNITY_LINK = 'ave://link.ave.ai/community/group?id=' + encodeURIComponent('{{COMMUNITY_GROUP_ID}}');
 const TIPS = {
@@ -210,15 +211,6 @@ const TIPS = {
   joinWeb: '未检测到 Ave App：请先安装 Ave App，或保存入群图片扫码入群',
 };
 const UA = navigator.userAgent || '';
-// 临时排查（12/05）：App 内页面最下方显示排查面板，记录每次点击走了哪条路径、有没有报错
-const DEBUG_LOG = [];
-function dbg(msg) {
-  DEBUG_LOG.push(new Date().toTimeString().slice(0, 8) + ' ' + msg);
-  const el = document.getElementById('app-debug-log');
-  if (el) el.textContent = DEBUG_LOG.slice(-30).join('\n');
-}
-window.addEventListener('error', e => dbg('error: ' + e.message));
-window.addEventListener('unhandledrejection', e => dbg('rejection: ' + (e.reason && e.reason.message || e.reason)));
 const inAveApp = () => /Ave\.ai|ChainPulse/i.test(navigator.userAgent || '');
 const isMobile = /iPhone|iPad|iPod|Android/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
 const goApp = url => (window.__aveGoHook || (u => { window.location.href = u; }))(url);
@@ -237,6 +229,7 @@ function openAndWatch(url, wait, onFail) {
   }, wait);
 }
 
+// iOS 桥接库：已注入就直接用；没注入但有注入入口，就先请求注入、注入后回调（官方 H5 同写法）。进页面先注入，点击时直接可用。
 const iosBridgeAvailable = () => !!(window.WKWebViewJavascriptBridge || window.webkit?.messageHandlers?.iOS_Native_InjectJavascript);
 function withIosBridge(cb) {
   if (window.WKWebViewJavascriptBridge) return cb(window.WKWebViewJavascriptBridge);
@@ -246,38 +239,25 @@ function withIosBridge(cb) {
 }
 if (iosBridgeAvailable()) { try { withIosBridge(() => {}); } catch {} }
 
-// iOS Ave Wallet Pro（CPWebViewController）桥接文档：window.webkit.messageHandlers.iosJSAPI.postMessage({ method, data })，
-// 路由跳转用 routeTo([路由地址])，路由地址按「Ave 路由」文档写 native://m.ave.ai/kline/index?token=&chain=&symbol=
-function iosRouteTo(url) {
-  const h = window.webkit?.messageHandlers?.iosJSAPI;
-  if (h?.postMessage) { dbg('iosJSAPI.postMessage routeTo ' + url); h.postMessage({ method: 'routeTo', data: [url] }); dbg('postMessage returned'); return true; }
-  // 只有桥接库、没有旧版注入入口时才按新版 routeTo 调（旧版 Ave App 走下面的 openMarketPage）
-  if (window.WKWebViewJavascriptBridge?.callHandler && !window.webkit?.messageHandlers?.iOS_Native_InjectJavascript) { dbg('bridge.callHandler routeTo ' + url); window.WKWebViewJavascriptBridge.callHandler('iosJSAPI', { method: 'routeTo', data: [url] }, r => dbg('routeTo response: ' + JSON.stringify(r))); return true; }
-  return false;
-}
 function openTradeInApp() {
   try {
-    if (iosRouteTo(TRADE.route)) return true;
-    if (typeof window._tw_?.openMarketPage === 'function') { dbg('_tw_.openMarketPage'); window._tw_.openMarketPage(TRADE.token, TRADE.symbol, TRADE.chain); return true; }
-    if (typeof window.main?.openMarket === 'function') { dbg('main.openMarket'); window.main.openMarket(TRADE.token, TRADE.chain); return true; }
-    if (window.webkit?.messageHandlers?.iOS_Native_InjectJavascript) {
-      // 旧版 Ave App（m.ave.ai 官方 H5 的写法）
-      dbg('old bridge openMarketPage');
-      withIosBridge(bridge => bridge.callHandler('iosJSAPI', { method: 'openMarketPage', data: [TRADE.token, TRADE.chain, TRADE.symbol] }, () => {}));
+    if (iosBridgeAvailable()) {
+      withIosBridge(bridge => bridge.callHandler('iosJSAPI', { method: 'routeTo', data: [TRADE.route] }, () => {}));
       return true;
     }
-  } catch (err) { dbg('trade error: ' + err); }
+    const h = window.webkit?.messageHandlers?.iosJSAPI;
+    if (h?.postMessage) { h.postMessage({ method: 'routeTo', data: [TRADE.route] }); return true; }
+    if (typeof window._tw_?.openMarketPage === 'function') { window._tw_.openMarketPage(TRADE.token, TRADE.symbol, TRADE.chain); return true; }
+    if (typeof window.main?.openMarket === 'function') { window.main.openMarket(TRADE.token, TRADE.chain); return true; }
+  } catch {}
   if (!inAveApp()) return false;
-  dbg('no bridge, goApp ' + TRADE.link);
   quietCopy(TRADE.token);
   openAndWatch(TRADE.link, 1500, () => showToast(TIPS.trade));
   return true;
 }
 document.addEventListener('click', e => {
   const a = e.target.closest?.('a[data-trade]');
-  if (!a) return;
-  dbg('click trade button');
-  if (openTradeInApp()) e.preventDefault();
+  if (a && openTradeInApp()) e.preventDefault();
 });
 
 (() => {
@@ -293,77 +273,6 @@ document.addEventListener('click', e => {
     openAndWatch(COMMUNITY_LINK, 2000, () => showToast(TIPS.joinWeb));
   });
 })();
-
-// 排查面板：App 内自动显示在页面最下方（App 没有地址栏，没法加 ?appdebug=1），App 外加 ?appdebug=1 才显示。查清后删掉。
-if (inAveApp() || /[?&]appdebug=1/.test(location.search)) {
-  const mh = window.webkit?.messageHandlers;
-  const probe = {};
-  ['iosJSAPI', 'iOS_Native_InjectJavascript', 'jsBridge', 'JSBridge', 'nativeBridge', 'callNative', 'ave', 'AveBridge', 'routeTo', 'native', 'bridge'].forEach(k => {
-    try { if (mh && mh[k]) probe[k] = typeof mh[k].postMessage; } catch (err) { probe[k] = 'err'; }
-  });
-  const info = {
-    url: location.href,
-    ua: navigator.userAgent,
-    inAveApp: inAveApp(),
-    isMobile,
-    webkit: !!window.webkit,
-    messageHandlers: !!mh,
-    messageHandlers_keys: mh ? Object.keys(mh) : null,
-    handlers_found: probe,
-    WKWebViewJavascriptBridge: !!window.WKWebViewJavascriptBridge,
-    WKWVJBCallbacks: !!window.WKWVJBCallbacks,
-    tw_keys: window._tw_ ? Object.keys(window._tw_).slice(0, 40) : null,
-    main_keys: window.main ? Object.keys(window.main).slice(0, 40) : null,
-    flutter: !!window.flutter_inappwebview,
-    reactNative: !!window.ReactNativeWebView,
-    window_bridge_like: Object.keys(window).filter(k => /bridge|native|jsapi|ave|app|webkit|android|ios/i.test(k)).slice(0, 40),
-  };
-  const box = document.createElement('div');
-  box.id = 'app-debug';
-  box.style.cssText = 'position:relative;z-index:9;margin:16px 16px 110px;padding:12px;background:#000;color:#9f9;font:12px/1.4 monospace;border-radius:8px';
-  const title = Object.assign(document.createElement('p'), { textContent: 'DEBUG (temporary) - screenshot this whole box' });
-  title.style.cssText = 'margin:0 0 8px;color:#fff;font-weight:700';
-  const pre = Object.assign(document.createElement('pre'), { textContent: JSON.stringify(info, null, 1) });
-  pre.style.cssText = 'white-space:pre-wrap;word-break:break-all;margin:0 0 10px';
-  const log = Object.assign(document.createElement('pre'), { id: 'app-debug-log', textContent: DEBUG_LOG.join('\n') || '(click log)' });
-  log.style.cssText = 'white-space:pre-wrap;word-break:break-all;margin:0 0 10px;padding:8px;border:1px dashed #9f9;color:#fff';
-  box.append(title, pre, log);
-  const full = 'ave://open/v1?checkLogin=&miniVersion=&url=' + encodeURIComponent(TRADE.route);
-  const post = (method, data) => {
-    const h = window.webkit?.messageHandlers?.iosJSAPI;
-    if (!h) return 'no iosJSAPI';
-    h.postMessage(data === undefined ? { method } : { method, data });
-    return 'posted';
-  };
-  const viaLib = (method, data) => {
-    if (!window.WKWebViewJavascriptBridge) return 'no WKWebViewJavascriptBridge';
-    window.WKWebViewJavascriptBridge.callHandler('iosJSAPI', { method, data }, r => dbg(method + ' response: ' + JSON.stringify(r)));
-    return 'called';
-  };
-  [['R1 postMessage routeTo [native://kline]', () => post('routeTo', [TRADE.route])],
-   ['R2 postMessage routeTo [ave://open/v1 full]', () => post('routeTo', [full])],
-   ['R3 postMessage routeTo [ave://link.ave.ai/kline]', () => post('routeTo', [TRADE.link])],
-   ['R4 postMessage routeTo "native://kline" (string)', () => post('routeTo', TRADE.route)],
-   ['R5 postMessage openWebKline [token, chain, symbol]', () => post('openWebKline', [TRADE.token, TRADE.chain, TRADE.symbol])],
-   ['R6 postMessage appJumpBrowser [true, web url]', () => post('appJumpBrowser', [true, TRADE.web])],
-   ['R7 postMessage appGetVersion', () => post('appGetVersion')],
-   ['R8 bridge lib routeTo [native://kline]', () => viaLib('routeTo', [TRADE.route])],
-   ['R9 bridge lib appGetVersion', () => viaLib('appGetVersion', [])]].forEach(([label, fn]) => {
-    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: label });
-    b.style.cssText = 'display:block;width:100%;text-align:left;margin:6px 0;padding:10px;border:1px solid #ff9;border-radius:6px;background:none;color:#ff9;font:inherit';
-    b.addEventListener('click', () => { try { dbg(label + ' -> ' + fn()); } catch (err) { dbg(label + ' error: ' + err); } });
-    box.append(b);
-  });
-  [['T1 link ave://link.ave.ai/kline', TRADE.link], ['T2 link ave://open/v1 full route', full], ['T3 link native://kline', TRADE.route],
-   ['T4 link ave://openapp/kline (old)', 'ave://openapp/kline?token=' + TRADE.token + '&chain=' + TRADE.chain],
-   ['C1 link community (works)', COMMUNITY_LINK]].forEach(([label, href]) => {
-    const a = Object.assign(document.createElement('a'), { href, textContent: label });
-    a.style.cssText = 'display:block;margin:6px 0;padding:10px;border:1px solid #9f9;border-radius:6px;color:#9f9;text-decoration:none';
-    a.addEventListener('click', () => dbg('tap ' + label));
-    box.append(a);
-  });
-  document.body.append(box);
-}
 
 document.getElementById('save-community')?.addEventListener('click', () => {
   const a = Object.assign(document.createElement('a'), { href: document.getElementById('community-card').src, download: 'OFT官方社群入群二维码.jpg' });
