@@ -78,10 +78,10 @@ ave_logo = re.search(r'class="ave-logo" src="(data:[^"]+)"', tpl).group(1)
 head = tpl[:tpl.index("</style>")].replace("content=\"#13294b\"", "content=\"#070b3a\"")
 head = re.sub(r'<title>.*?</title>', '<title>Ave × $OFT 交易狂欢赛 第二季｜50,000 USDT 奖池</title>', head)
 head = re.sub(r'<meta name="description"[^>]*>',
-              '<meta name="description" content="在 Ave.ai 交易 Anubis Chain 官方 $OFT：交易量前 300 名瓜分 30,000 USDT，冠军 6,000 USDT；交易满 200U 瓜分 10,000 USDT；加入官方社群并交易满 20U 再分 10,000 USDT。活动时间 2026.12.05 18:00 — 12.15 18:00（UTC+8）。">', head)
+              '<meta name="description" content="在 Ave.ai 交易 Anubis Chain 官方 $OFT：交易量排行榜前 300 名按名次分 30,000 USDT，冠军 6,000 USDT；交易满 200U 瓜分 10,000 USDT；加入官方社群并交易满 20U 再分 10,000 USDT。活动时间 2026.12.05 18:00 — 12.15 18:00（UTC+8）。">', head)
 head = re.sub(r'<meta property="og:title"[^>]*>', '<meta property="og:title" content="Ave × $OFT 交易狂欢赛 第二季">', head)
 head = re.sub(r'<meta property="og:description"[^>]*>',
-              '<meta property="og:description" content="50,000 USDT 奖池！交易量前 300 名瓜分 30,000 USDT，冠军独得 6,000 USDT；交易满 200U 瓜分 10,000 USDT；加入官方社群交易满 20U 再分 10,000 USDT。">', head)
+              '<meta property="og:description" content="50,000 USDT 奖池！交易量排行榜前 300 名按名次分 30,000 USDT，冠军独得 6,000 USDT；交易满 200U 瓜分 10,000 USDT；加入官方社群交易满 20U 再分 10,000 USDT。">', head)
 ALTERNATES = (f'  <link rel="alternate" hreflang="zh-CN" href="{SITE}">\n  <link rel="alternate" hreflang="en" href="{SITE}en/">\n'
               f'  <link rel="alternate" hreflang="x-default" href="{SITE}">\n')
 
@@ -108,7 +108,7 @@ def lang_script(here, there, there_url):
 
 
 OG_ZH_TITLE = 'Ave × $OFT 交易狂欢赛 第二季'
-OG_ZH_DESC = '50,000 USDT 奖池！交易量前 300 名瓜分 30,000 USDT，冠军独得 6,000 USDT；交易满 200U 瓜分 10,000 USDT；加入官方社群交易满 20U 再分 10,000 USDT。'
+OG_ZH_DESC = '50,000 USDT 奖池！交易量排行榜前 300 名按名次分 30,000 USDT，冠军独得 6,000 USDT；交易满 200U 瓜分 10,000 USDT；加入官方社群交易满 20U 再分 10,000 USDT。'
 head_zh = head.replace('<meta property="og:type" content="website">',
                        '<meta property="og:type" content="website">\n  <meta property="og:locale" content="zh_CN">\n'
                        + social_meta(SITE, 'assets/og-zh.png', OG_ZH_TITLE, OG_ZH_DESC, 'Ave × $OFT 交易狂欢赛第二季，50,000 USDT 交易赛总奖池')

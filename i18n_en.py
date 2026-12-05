@@ -4,11 +4,11 @@
 """
 
 TITLE = "Ave × $OFT Trading Carnival Season 2 | 50,000 USDT Prize Pool"
-DESCRIPTION = ("Trade official $OFT on Anubis Chain via Ave.ai: top 300 by volume share 30,000 USDT (1st place 6,000 USDT); "
+DESCRIPTION = ("Trade official $OFT on Anubis Chain via Ave.ai: top 300 on the volume leaderboard win 30,000 USDT by rank (1st place 6,000 USDT); "
                "trade 200 U+ to split 10,000 USDT; join the official $OFT Ave community and trade 20 U+ to split another 10,000 USDT. "
                "Dec 5, 2026 18:00 – Dec 15, 18:00 (UTC+8).")
 OG_TITLE = "Ave × $OFT Trading Carnival Season 2"
-OG_DESCRIPTION = ("50,000 USDT prize pool! Top 300 by volume share 30,000 USDT, 1st place takes 6,000 USDT; trade 200 U+ to split 10,000 USDT; "
+OG_DESCRIPTION = ("50,000 USDT prize pool! Top 300 on the volume leaderboard win 30,000 USDT by rank, 1st place takes 6,000 USDT; trade 200 U+ to split 10,000 USDT; "
                   "join the official community and trade 20 U+ to split another 10,000 USDT.")
 
 # 顺序有讲究：长句、带标签的整段放前面，短词放后面，避免短词先把长句拆坏。
@@ -39,8 +39,8 @@ PAIRS = [
     ('<h2 id="rewards-title">奖励分配</h2><p>三项活动相互独立，符合条件可同时领取</p>',
      '<h2 id="rewards-title">Rewards</h2><p>Three independent rewards. Qualify for all three and you get all three.</p>'),
     ('>查看交易榜单</a>', '>View leaderboard</a>'),
-    ('<span class="act-tag">活动一</span><h3>$OFT 交易量排行榜</h3><p>按有效累计交易量排名，前 300 名瓜分 30,000 U，冠军独得 6,000 U，上榜门槛 500 U</p>',
-     '<span class="act-tag">Event 1</span><h3>$OFT Volume Leaderboard</h3><p>Ranked by total valid volume. Top 300 share 30,000 U, 1st place takes 6,000 U. 500 U to qualify.</p>'),
+    ('<span class="act-tag">活动一</span><h3>$OFT 交易量排行榜</h3><p>按有效累计交易量排名，前 300 名按名次分 30,000 U，冠军独得 6,000 U，上榜门槛 500 U</p>',
+     '<span class="act-tag">Event 1</span><h3>$OFT Volume Leaderboard</h3><p>Ranked by total valid volume. Top 300 win 30,000 U by rank, 1st place takes 6,000 U. 500 U to qualify.</p>'),
     ('活动一交易量排名奖励分配，总计 300 名，30,000 USDT', 'Event 1 volume ranking rewards: 300 places, 30,000 USDT in total'),
     ('<th scope="col">排名</th><th scope="col">单人奖励</th><th scope="col">名额</th><th scope="col">奖励小计</th>',
      '<th scope="col">Rank</th><th scope="col">Reward each</th><th scope="col">Places</th><th scope="col">Subtotal</th>'),
