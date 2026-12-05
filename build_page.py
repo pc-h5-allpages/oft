@@ -120,7 +120,7 @@ head_en = re.sub(r'<meta property="og:title"[^>]*>', f'<meta property="og:title"
 head_en = re.sub(r'<meta property="og:description"[^>]*>', f'<meta property="og:description" content="{i18n_en.OG_DESCRIPTION}">', head_en)
 head_en = head_en.replace('<meta property="og:type" content="website">',
                           '<meta property="og:type" content="website">\n  <meta property="og:locale" content="en_US">\n'
-                          + social_meta(SITE + 'en/', 'assets/og-en.png', i18n_en.OG_TITLE, i18n_en.OG_DESCRIPTION, 'Ave × $OFT Trading Carnival Season 2, 50,000 USDT prize pool')
+                          + social_meta(SITE + 'en/', 'assets/og-en.png', i18n_en.OG_TITLE, i18n_en.OG_DESCRIPTION, 'Ave × $OFT Trading Carnival Season 2, $50,000 prize pool')
                           + ALTERNATES + lang_script('en', 'zh', '../'), 1)
 assert head_zh.count('og:image"') == 1 and 'og-en.png' in head_en and 'og-zh.png' not in head_en
 assert '<html lang="en">' in head_en and 'og:locale' in head_zh and 'og:locale' in head_en
@@ -143,11 +143,16 @@ body_en = body
 for zh, en in i18n_en.PAIRS:
     assert zh in body_en, f'英文对照表这条在页面里找不到（中文改过了？）：{zh[:60]}'
     body_en = body_en.replace(zh, en)
+for pat, rep in i18n_en.POST:
+    body_en = re.sub(pat, rep, body_en)
 CJK = re.compile(r'[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]+')
 visible = re.sub(r'data:[^"\')]+', '', body_en)
 visible = re.sub(r'^\s*//.*$|\s//\s.*$', '', visible, flags=re.M)  # 脚本注释不上页面
 left = sorted({m for m in CJK.findall(visible) if not any(m in a or a in m for a in i18n_en.ALLOWED_CJK)})
 assert not left, f'英文版还剩中文：{left}'
+# 英文版金额一律 $（12/05 海外 KOL 看不懂 U / U+）：页面文字和脚本里都不能再有「数字 U」「U+」「' U'」
+u_left = sorted(set(re.findall(r"[\d—][\d,.]*\s?U\b(?!SD)|\bU\+|' U'|\bU \(USDT\)|\bU means", visible)))
+assert not u_left, f'英文版还有 U 写法：{u_left}'
 
 for path, h, b in ((HERE / 'index.html', head_zh, body), (HERE / 'en' / 'index.html', head_en, body_en)):
     path.parent.mkdir(exist_ok=True)
