@@ -308,63 +308,6 @@ document.addEventListener('click', e => {
   });
 })();
 
-// ===== TEMP bridge route probe (12/06): hidden; in the Ave app, tap the footer 5 times to open. Remove after testing. =====
-(() => {
-  if (!inAveApp()) return;
-  const N = 'native://m.ave.ai/';
-  const C = [
-    ['A now', N + 'trade/index?tradeType=bridge'],
-    ['B fromChain/toChain', N + 'trade/index?tradeType=bridge&fromChain=bsc&toChain=anubis'],
-    ['C chain/toChain', N + 'trade/index?tradeType=bridge&chain=bsc&toChain=anubis'],
-    ['D from_chain/to_chain', N + 'trade/index?tradeType=bridge&from_chain=bsc&to_chain=anubis'],
-    ['E chain/to (web style)', N + 'trade/index?tradeType=bridge&chain=bsc&to=anubis'],
-    ['F srcChain/dstChain', N + 'trade/index?tradeType=bridge&srcChain=bsc&dstChain=anubis'],
-    ['G page_tab=bridge', N + 'trade/index?page_tab=bridge'],
-    ['H sub_page=bridge', N + 'trade/index?tradeType=trade&sub_page=bridge'],
-    ['I bridge/index', N + 'bridge/index'],
-    ['J bridge/index + chains', N + 'bridge/index?fromChain=bsc&toChain=anubis'],
-    ['K bridge/history (doc)', N + 'bridge/history'],
-  ];
-  const RAW = [
-    ['L open/v1 + A', 'ave://open/v1?checkLogin=&miniVersion=&url=' + encodeURIComponent(N + 'trade/index?tradeType=bridge')],
-    ['M open/v1 + B', 'ave://open/v1?checkLogin=&miniVersion=&url=' + encodeURIComponent(N + 'trade/index?tradeType=bridge&fromChain=bsc&toChain=anubis')],
-    ['N android home trades/bridge', 'ave://openapp/home?index=trades&subIndex=bridge'],
-    ['O android bridge', 'ave://openapp/bridge?fromChain=bsc&toChain=anubis'],
-  ];
-  let taps = 0, timer = 0, box = null;
-  const log = m => { const l = box?.querySelector('pre'); if (l) l.textContent = new Date().toLocaleTimeString() + ' ' + m + '\n' + l.textContent; };
-  const go = ([name, url], raw) => {
-    log('tap ' + name);
-    try {
-      if (!raw && iosBridgeAvailable()) {
-        withIosBridge(b => b.callHandler('iosJSAPI', { method: 'routeTo', data: [url] }, r => log(name + ' -> ' + JSON.stringify(r))));
-        return;
-      }
-      if (!raw) url = 'ave://open/v1?checkLogin=&miniVersion=&url=' + encodeURIComponent(url);
-      window.location.href = url;
-    } catch (e) { log(name + ' error ' + e); }
-  };
-  function openPanel() {
-    if (box) { box.hidden = false; return; }
-    box = document.createElement('div');
-    box.id = 'bridge-probe';
-    box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;max-height:72vh;overflow:auto;background:#0b1040;color:#fff;border:1px solid #19d3ae;border-radius:12px;padding:10px;font:13px/1.4 -apple-system,sans-serif';
-    const ua = navigator.userAgent;
-    box.innerHTML = '<b>Bridge route test</b> <button data-x style="float:right">close</button><div style="opacity:.7;word-break:break-all;margin:4px 0">' + ua.replace(/[<>&]/g, '') + '<br>iosBridge=' + iosBridgeAvailable() + ' main.openAppPage=' + typeof window.main?.openAppPage + ' main.openMarket=' + typeof window.main?.openMarket + ' _tw_=' + !!window._tw_ + '</div><div data-b></div><div style="margin-top:6px;opacity:.7">raw links:</div><div data-r></div><pre style="white-space:pre-wrap;margin:6px 0 0;max-height:20vh;overflow:auto"></pre>';
-    const mk = (list, raw, host) => list.forEach(c => { const b = document.createElement('button'); b.textContent = c[0]; b.style.cssText = 'margin:3px;padding:6px 8px;border-radius:8px;border:1px solid #19d3ae;background:#121a5e;color:#fff'; b.onclick = () => go(c, raw); box.querySelector(host).appendChild(b); });
-    mk(C, false, '[data-b]'); mk(RAW, true, '[data-r]');
-    box.querySelector('[data-x]').onclick = () => { box.hidden = true; };
-    document.body.appendChild(box);
-    try { if (iosBridgeAvailable()) withIosBridge(b => b.callHandler('iosJSAPI', { method: 'appGetVersion', data: [] }, r => log('appVersion ' + JSON.stringify(r)))); } catch {}
-  }
-  document.querySelector('footer')?.addEventListener('click', e => {
-    if (e.target.closest('a')) return;
-    clearTimeout(timer); timer = setTimeout(() => { taps = 0; }, 1500);
-    if (++taps >= 5) { taps = 0; openPanel(); }
-  });
-})();
-// ===== END TEMP bridge route probe =====
-
 document.getElementById('save-community')?.addEventListener('click', () => {
   const a = Object.assign(document.createElement('a'), { href: document.getElementById('community-card').src, download: 'OFT官方社群入群二维码.jpg' });
   document.body.appendChild(a); a.click(); a.remove();
