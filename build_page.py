@@ -26,6 +26,11 @@ TRADE_APP_LINK = 'ave://open/v1?checkLogin=&miniVersion=&url=' + urllib.parse.qu
 # 统一路由只覆盖新版；K 线这类老功能要用各端自己的路由，老版本安卓也能跳
 TRADE_ANDROID_LINK = f'ave://openapp/kline?token={CONTRACT}&chain={CHAIN}'
 COMMUNITY_GROUP_ID = '@TGS#2XDDC6S5CF'
+# 跨链引导（12/06 Freya：九成用户得先把钱跨到 Anubis Chain）。「Ave 路由」文档「交易-跨链」native://m.ave.ai/trade/index?tradeType=bridge（iOS 1.1.0 起）；
+# 安卓老路由文档没有跨链入口，安卓 3.0.0 起与 iOS 路由对齐，所以双端都走完整路由 ave://open/v1。App 外打开网页版 ave.ai/bridge。
+BRIDGE_URL = 'https://ave.ai/bridge'
+BRIDGE_DEEPLINK = 'native://m.ave.ai/trade/index?tradeType=bridge'
+BRIDGE_APP_LINK = 'ave://open/v1?checkLogin=&miniVersion=&url=' + urllib.parse.quote(BRIDGE_DEEPLINK, safe='')
 # (该档最后一名, 单人奖励)
 TIERS = [(1, 6000), (2, 4000), (3, 3000), (10, 500), (30, 300), (100, 50), (300, 20)]
 PUBLIC = 50  # 接口返回前的占位行数
@@ -152,6 +157,9 @@ for key, val in {
     'TRADE_APP_LINK': TRADE_APP_LINK,
     'TRADE_ANDROID_LINK': TRADE_ANDROID_LINK,
     'COMMUNITY_GROUP_ID': COMMUNITY_GROUP_ID,
+    'BRIDGE_URL': BRIDGE_URL,
+    'BRIDGE_DEEPLINK': BRIDGE_DEEPLINK,
+    'BRIDGE_APP_LINK': BRIDGE_APP_LINK,
     'PRIZE_ROWS': ''.join(prize_rows),
     'BOARD_ROWS': board_rows,
     'COMMUNITY_JOIN': community_join(),

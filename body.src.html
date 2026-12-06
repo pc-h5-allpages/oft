@@ -26,6 +26,7 @@
     <code class="ts-addr" title="0x90ba17416946622b37a833580aaebb2512558858">0x90ba…8858</code>
     <button type="button" class="ts-copy" onclick="document.getElementById('copy-contract').click()">复制合约</button>
     <span class="ts-scope">仅统计在 Ave.ai 交易 Anubis Chain 官方 $OFT</span>
+    <a class="ts-bridge" href="{{BRIDGE_URL}}" data-bridge target="_blank" rel="noopener noreferrer">跨链 ↗</a>
     <a class="ts-trade" href="{{TRADE_URL}}" data-trade target="_blank" rel="noopener noreferrer">去交易 ↗</a>
   </div></div>
 
@@ -106,6 +107,10 @@
         <div class="contract">
           <div class="contract-head"><strong class="contract-name"><img src="{{OFT_LOGO}}" width="28" height="28" alt="OFT Logo">$OFT 官方合约</strong><span class="network">Anubis Chain</span></div>
           <div class="contract-row"><code id="contract-address">0x90ba17416946622b37a833580aaebb2512558858</code><button type="button" class="copy-button" id="copy-contract" aria-label="复制 OFT 合约地址"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></svg><span>复制合约</span></button></div>
+        </div>
+        <div class="bridge-guide">
+          <div><strong>钱包里还没有 Anubis Chain 的资产？</strong><p>先用 Ave 跨链，把其他链上的资产转到 Anubis Chain，到账后再回来交易 $OFT。</p></div>
+          <a class="btn btn-bridge" href="{{BRIDGE_URL}}" data-bridge target="_blank" rel="noopener noreferrer">去 Ave 跨链 <span aria-hidden="true">↗</span></a>
         </div>
         <div class="participate-foot"><p>请核对网络与完整合约地址，其他网络或非官方合约的交易不计入统计。</p><a class="btn btn-cta" href="{{TRADE_URL}}" data-trade target="_blank" rel="noopener noreferrer">去 Ave 交易 $OFT <span aria-hidden="true">↗</span></a></div>
       </div>
@@ -218,6 +223,7 @@ const TIPS = {
   trade: '如未自动打开交易页：$OFT 合约已复制，在 Ave 搜索栏粘贴即可交易',
   joinApp: '如未自动打开社群：请保存入群图片，在钱包页「扫一扫」入群',
   joinWeb: '未检测到 Ave App：请先安装 Ave App，或保存入群图片扫码入群',
+  bridge: '如未自动打开跨链页：请在 Ave App「交易」页切换到「跨链」',
 };
 const UA = navigator.userAgent || '';
 const inAveApp = () => /Ave\.ai|ChainPulse/i.test(navigator.userAgent || '');
@@ -268,6 +274,24 @@ function openTradeInApp() {
 document.addEventListener('click', e => {
   const a = e.target.closest?.('a[data-trade]');
   if (a && openTradeInApp()) e.preventDefault();
+});
+
+// 「去 Ave 跨链」：App 内跳原生跨链页（Ave 路由「交易-跨链」），有 iOS 桥用 routeTo，没有就双端都走完整路由 ave://open/v1；App 外照常打开网页版 ave.ai/bridge。
+const BRIDGE = { web: '{{BRIDGE_URL}}', route: '{{BRIDGE_DEEPLINK}}', link: '{{BRIDGE_APP_LINK}}' };
+function openBridgeInApp() {
+  try {
+    if (iosBridgeAvailable()) {
+      withIosBridge(bridge => bridge.callHandler('iosJSAPI', { method: 'routeTo', data: [BRIDGE.route] }, () => {}));
+      return true;
+    }
+  } catch {}
+  if (!inAveApp()) return false;
+  openAndWatch(BRIDGE.link, 1500, () => showToast(TIPS.bridge));
+  return true;
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('a[data-bridge]');
+  if (a && openBridgeInApp()) e.preventDefault();
 });
 
 (() => {

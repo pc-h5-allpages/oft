@@ -35,6 +35,7 @@ PAIRS = [
     ('查看活动详情 <span', 'Event details <span'),
     ('<span>官方合约 · Anubis Chain</span>', '<span>Official contract · Anubis Chain</span>'),
     ('<span class="ts-scope">仅统计在 Ave.ai 交易 Anubis Chain 官方 $OFT</span>', '<span class="ts-scope">Only trades of official $OFT on Anubis Chain via Ave.ai count</span>'),
+    ('>跨链 ↗</a>', '>Bridge ↗</a>'),
     ('>去交易 ↗</a>', '>Trade ↗</a>'),
 
     # ---------- 奖励分配 ----------
@@ -68,6 +69,7 @@ PAIRS = [
     ('打开 Ave App 一键入群 <span aria-hidden="true">↗</span>', 'Join in the Ave App <span aria-hidden="true">↗</span>'),
     ('<span class="join-or">打不开的话，按下面步骤扫码入群：</span>', '<span class="join-or">If the app doesn’t open, scan to join instead:</span>'),
     ("trade: '如未自动打开交易页：$OFT 合约已复制，在 Ave 搜索栏粘贴即可交易'", "trade: 'If the trading page didn’t open, the $OFT contract is copied. Paste it into Ave search to trade'"),
+    ("bridge: '如未自动打开跨链页：请在 Ave App「交易」页切换到「跨链」'", "bridge: 'If the bridge didn’t open, go to Trade in the Ave app and switch to Bridge'"),
     ("joinApp: '如未自动打开社群：请保存入群图片，在钱包页「扫一扫」入群'", "joinApp: 'If the community didn’t open, save the image and use Scan on the Wallet page to join'"),
     ("joinWeb: '未检测到 Ave App：请先安装 Ave App，或保存入群图片扫码入群'", "joinWeb: 'Couldn’t open the Ave App. Install it first, or save the image and scan it to join'"),
 
@@ -112,6 +114,10 @@ PAIRS = [
     ('<span>复制合约</span>', '<span>Copy</span>'),
     ('>复制合约</button>', '>Copy contract</button>'),
     ('请核对网络与完整合约地址，其他网络或非官方合约的交易不计入统计。', 'Check the network and the full contract address. Trades on other networks or unofficial contracts do not count.'),
+    ('<strong>钱包里还没有 Anubis Chain 的资产？</strong>', '<strong>No funds on Anubis Chain yet?</strong>'),
+    ('<p>先用 Ave 跨链，把其他链上的资产转到 Anubis Chain，到账后再回来交易 $OFT。</p>',
+     '<p>Bridge assets from another chain to Anubis Chain with Ave first, then come back and trade $OFT once they arrive.</p>'),
+    ('>去 Ave 跨链 <span', '>Bridge on Ave <span'),
     ('>去 Ave 交易 $OFT <span', '>Trade $OFT on Ave <span'),
 
     # ---------- 规则 ----------
