@@ -179,6 +179,11 @@ assert not left, f'英文版还剩中文：{left}'
 u_left = sorted(set(re.findall(r"[\d—][\d,.]*\s?U\b(?!SD)|\bU\+|' U'|\bU \(USDT\)|\bU means", visible)))
 assert not u_left, f'英文版还有 U 写法：{u_left}'
 
+# 品牌名一律写 Ave，不写 AVE（12/05 Alex 定）：中英两版去掉内嵌图片数据后，任何位置出现独立的 AVE 都构建失败
+for _name, _h in (('中文版', head_zh + body), ('英文版', head_en + body_en)):
+    _bad = re.findall(r'(?<![A-Za-z0-9_+/])AVE(?![A-Za-z0-9_+/=])', re.sub(r'data:[^"\')\s]+', '', _h))
+    assert not _bad, f'{_name}出现大写 AVE（品牌名要写 Ave）：{len(_bad)} 处'
+
 for path, h, b in ((HERE / 'index.html', head_zh, body), (HERE / 'en' / 'index.html', head_en, body_en)):
     path.parent.mkdir(exist_ok=True)
     out = h + extra_css + '\n  </style>\n</head>\n' + b

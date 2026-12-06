@@ -27,7 +27,7 @@ PAIRS = [
     ('<a href="#participate">参与方式</a>', '<a href="#participate">How to join</a>'),
     ('<a href="#rules">参赛规则</a>', '<a href="#rules">Rules</a>'),
     ('$OFT 官方 X <span', '$OFT on X <span'),
-    ('AVE × $OFT · 第二季', 'AVE × $OFT · Season 2'),
+    ('Ave × $OFT · 第二季', 'Ave × $OFT · Season 2'),
     ('<h1 id="event-title">交易狂欢赛</h1>', '<h1 id="event-title">Trading Carnival</h1>'),
     ('<p class="hero-pool"><b>50,000</b><span>USDT 交易赛总奖池</span></p>', '<p class="hero-pool"><b>$50,000</b><span>total prize pool</span></p>'),
     ('<em>活动时间</em>2026.12.05 18:00 — 12.15 18:00（UTC+8）', '<em>Event period</em>Dec 5, 2026 18:00 — Dec 15, 18:00 (UTC+8)'),
