@@ -70,6 +70,8 @@ PAIRS = [
     ('<span class="join-or">打不开的话，按下面步骤扫码入群：</span>', '<span class="join-or">If the app doesn’t open, scan to join instead:</span>'),
     ("trade: '如未自动打开交易页：$OFT 合约已复制，在 Ave 搜索栏粘贴即可交易'", "trade: 'If the trading page didn’t open, the $OFT contract is copied. Paste it into Ave search to trade'"),
     ("bridge: '如未自动打开跨链页：请在 Ave App「交易」页切换到「跨链」'", "bridge: 'If the bridge didn’t open, go to Trade in the Ave app and switch to Bridge'"),
+    ("tradeCn: '未检测到 Ave App：$OFT 合约已复制，请打开 Ave App 在搜索栏粘贴交易'", "tradeCn: 'Couldn’t open the Ave App. The $OFT contract is copied. Open the Ave App and paste it into search to trade'"),
+    ("bridgeCn: '未检测到 Ave App：请打开 Ave App，在「交易」页切换到「跨链」'", "bridgeCn: 'Couldn’t open the Ave App. Open it, go to Trade and switch to Bridge'"),
     ("joinApp: '如未自动打开社群：请保存入群图片，在钱包页「扫一扫」入群'", "joinApp: 'If the community didn’t open, save the image and use Scan on the Wallet page to join'"),
     ("joinWeb: '未检测到 Ave App：请先安装 Ave App，或保存入群图片扫码入群'", "joinWeb: 'Couldn’t open the Ave App. Install it first, or save the image and scan it to join'"),
 

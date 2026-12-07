@@ -1165,10 +1165,16 @@ const TIPS = {
   joinApp: 'If the community didn’t open, save the image and use Scan on the Wallet page to join',
   joinWeb: 'Couldn’t open the Ave App. Install it first, or save the image and scan it to join',
   bridge: 'If the bridge didn’t open, go to Trade in the Ave app and switch to Bridge',
+  tradeCn: 'Couldn’t open the Ave App. The $OFT contract is copied. Open the Ave App and paste it into search to trade',
+  bridgeCn: 'Couldn’t open the Ave App. Open it, go to Trade and switch to Bridge',
 };
 const UA = navigator.userAgent || '';
 const inAveApp = () => /Ave\.ai|ChainPulse/i.test(navigator.userAgent || '');
-const isMobile = /iPhone|iPad|iPod|Android/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+const isMobile = /iPhone|iPad|iPod|Android|HarmonyOS|OpenHarmony/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+const isIOS = /iPhone|iPad|iPod/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+// 国内版（oft.aveai.trade）在安卓/鸿蒙手机浏览器里：ave.ai 网页版国内被墙，新开网页等于没反应 → 改为直接唤起 Ave App，2 秒没跳走就提示。
+// iOS Safari 仍走 ave.ai 网页链接（已装 App 时系统直接拦截进 App，实测可用）；海外版行为不变。
+const cnAndroidBrowser = () => STATIC_DATA && isMobile && !isIOS && !inAveApp();
 const goApp = url => (window.__aveGoHook || (u => { window.location.href = u; }))(url);
 const quietCopy = text => { try { navigator.clipboard?.writeText(text).catch(() => {}); } catch {} };
 // 调起后等一会儿：页面被切走（App 打开）就算成功，否则执行 onFail
@@ -1206,6 +1212,11 @@ function openTradeInApp() {
     if (typeof window._tw_?.openMarketPage === 'function') { window._tw_.openMarketPage(TRADE.token, TRADE.symbol, TRADE.chain); return true; }
     if (typeof window.main?.openMarket === 'function') { window.main.openMarket(TRADE.token, TRADE.chain); return true; }
   } catch {}
+  if (cnAndroidBrowser()) {
+    quietCopy(TRADE.token);
+    openAndWatch(TRADE.android, 2000, () => showToast(TIPS.tradeCn));
+    return true;
+  }
   if (!inAveApp()) return false;
   quietCopy(TRADE.token);
   // iOS 和安卓路由不同（2.4.0 起才统一）：安卓走安卓路由文档的 ave://openapp/kline，iOS 走完整路由 ave://open/v1（真机测通）
@@ -1226,6 +1237,10 @@ function openBridgeInApp() {
       return true;
     }
   } catch {}
+  if (cnAndroidBrowser()) {
+    openAndWatch(BRIDGE.link, 2000, () => showToast(TIPS.bridgeCn));
+    return true;
+  }
   if (!inAveApp()) return false;
   openAndWatch(BRIDGE.link, 1500, () => showToast(TIPS.bridge));
   return true;
