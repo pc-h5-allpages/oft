@@ -183,7 +183,7 @@ PAIRS = [
     ("textContent = o.final ? o.finalTag : '实时';", "textContent = o.final ? o.finalTag : 'Live';"),
     ("textContent = '当前达标人数';", "textContent = 'Qualified now';"),
     ("textContent = '按当前人数每人约得';", "textContent = 'Est. share each';"),
-    ("finalTag: '已定格', time: Date.now(), timeLabel: '更新于 ',", "finalTag: 'Final', time: Date.now(), timeLabel: 'Updated ',"),
+    ("finalTag: '已定格', time: (STATIC_DATA && poolTime) || Date.now(), timeLabel: '更新于 ',", "finalTag: 'Final', time: (STATIC_DATA && poolTime) || Date.now(), timeLabel: 'Updated ',"),
     ("note: '人数随交易实时变化，最终以活动结束后核验的人数为准',", "note: 'The count changes as people trade. The split uses the verified count after the event',"),
     ("emptyNote: '目前还没有地址达标，交易满 200 U 即可参与瓜分。',", "emptyNote: 'No address has qualified yet. Trade $200 or more to get a share.',"),
     ("finalTag: '已定稿', time: Number.isFinite(c.checkedAt) ? c.checkedAt : null, timeLabel: '核对于 ',", "finalTag: 'Final', time: Number.isFinite(c.checkedAt) ? c.checkedAt : null, timeLabel: 'Checked ',"),

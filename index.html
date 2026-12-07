@@ -1451,9 +1451,10 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
     el.querySelector('.ls-note').textContent = o.n > 0 ? o.note : o.emptyNote;
   }
   const poolLive = document.getElementById('pool-live');
+  let poolTime = null;
   function renderPool(n) {
     renderLive(poolLive, n == null ? null : {
-      n, prize: POOL_PRIZE, final: frozen(), finalTag: '已定格', time: Date.now(), timeLabel: '更新于 ',
+      n, prize: POOL_PRIZE, final: frozen(), finalTag: '已定格', time: (STATIC_DATA && poolTime) || Date.now(), timeLabel: '更新于 ',
       note: '人数随交易实时变化，最终以活动结束后核验的人数为准',
       emptyNote: '目前还没有地址达标，交易满 200 U 即可参与瓜分。',
     });
@@ -1489,6 +1490,7 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
     emptyState.hidden = snapshot.rows.length > 0;
     setEmptyCopy();
     traderCount.textContent = snapshot.traders == null ? '—' : countFormat.format(snapshot.traders);
+    poolTime = snapshot.updatedAt;  // 国内版静态数据：卡片时间用数据本身的更新时间
     renderPool(snapshot.poolQualified);
     renderCommunity(snapshot.community);
     totalVolume.textContent = snapshot.total == null ? '—' : volumeFormat.format(snapshot.total);
