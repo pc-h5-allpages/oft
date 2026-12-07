@@ -1084,6 +1084,9 @@ const START_AT = '2026-12-05T18:00:00+08:00';  // 12/05 18:00 开赛，10 天后
 const DURATION_DAYS = 10;
 // 榜单走 studio 中转（上游凭证只在服务器，地址已打码）；留空则显示占位。后端原始接口和结算 CSV 都不得放进本页面。
 const LEADERBOARD_API_URL = 'https://studio.ave.ai/oft2-board';
+// 12/07 国内免翻墙版：ave.ai 国内被墙，studio.ave.ai 和上游接口国内都连不上。页面在国内版域名 oft.aveai.trade 时
+// 改读同站静态文件 /data/board.json、/data/me.json（studio 的 oft2_cn_publish.py 每 10 分钟写进 alexmarketing001/oft-s2-cn 并推送）。
+const STATIC_DATA = /(^|\.)aveai\.trade$/i.test(location.hostname);  // 只认国内版域名；海外版 referral-race01.ave.ai 照旧走 studio 中转
 // ====================
 
 const startsAt = START_AT ? Date.parse(START_AT) : null;
@@ -1328,7 +1331,8 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
     // 活动三：后端每 10 分钟查一轮群成员；还没查过（checked_at 为空）时不显示，避免开赛初期误显示 0 人
     const community = Number.isInteger(data.community_qualified_count) && data.community_qualified_count >= 0 && data.community_checked_at
       ? { n: data.community_qualified_count, final: data.community_final === true, checkedAt: Date.parse(data.community_checked_at) } : null;
-    return { rows, traders, total, publicRanks, poolQualified, community };
+    const updatedAt = Date.parse(data.updated_at);
+    return { rows, traders, total, publicRanks, poolQualified, community, updatedAt: Number.isFinite(updatedAt) ? updatedAt : null };
   }
 
   function buildRow(position, row) {
@@ -1488,11 +1492,11 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
     renderPool(snapshot.poolQualified);
     renderCommunity(snapshot.community);
     totalVolume.textContent = snapshot.total == null ? '—' : volumeFormat.format(snapshot.total);
-    const now = new Date();
+    const now = STATIC_DATA && snapshot.updatedAt ? new Date(snapshot.updatedAt) : new Date();  // 国内版显示数据本身的更新时间
     updatedAt.textContent = dateFormat.format(now) + ' (UTC+8)';
     updatedAt.setAttribute('datetime', now.toISOString());
     hasSnapshot = true;
-    status.textContent = frozen() ? 'Event ended · Leaderboard final' : 'Auto-refresh · every 30 s';
+    status.textContent = frozen() ? 'Event ended · Leaderboard final' : STATIC_DATA ? 'Auto-update · about every 10 min' : 'Auto-refresh · every 30 s';
     status.dataset.state = 'ready';
   }
 
@@ -1518,7 +1522,7 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
     try {
-      const response = await fetch(LEADERBOARD_API_URL, {
+      const response = await fetch(STATIC_DATA ? '/data/board.json?t=' + Date.now() : LEADERBOARD_API_URL, {
         headers: { Accept: 'application/json' }, cache: 'no-store', credentials: 'omit', signal: controller.signal
       });
       if (!response.ok) throw new Error('Leaderboard request failed');
@@ -1542,7 +1546,7 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
   refreshLeaderboard();
   setInterval(() => {
     if (!document.hidden && !frozen()) refreshLeaderboard();
-  }, 30000);
+  }, STATIC_DATA ? 60000 : 30000);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && !frozen()) refreshLeaderboard();
   });
@@ -1606,12 +1610,31 @@ const MY_TXT = {
     li.append(head, bar);
     return li;
   };
+  // 国内版：读 /data/me.json 查找表（键 = sha256(小写地址) 前 20 位），换算成和 /me 接口一样的结构
+  async function loadStatic(addr) {
+    const res = await fetch('/data/me.json?t=' + Date.now(), { cache: 'no-store' });
+    const t = await res.json();
+    if (!res.ok || t.status !== 1 || !t.items) return null;
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(addr.toLowerCase()));
+    const key = [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 20);
+    const it = t.items[key];
+    const a = addr.toLowerCase();
+    return { creator_address: it ? it[4] : a.slice(0, 6) + '****' + a.slice(-4), found: !!it, total_tx_volume: it ? it[1] : '0',
+      rank: it ? it[0] : null, ranking_rank: it ? it[2] : null, reward: it ? it[3] : '0',
+      ranking_min_volume: t.ranking_min_volume, pool_min_volume: t.pool_min_volume, updated_at: t.updated_at };
+  }
   async function load(addr) {
     try {
-      const res = await fetch(LEADERBOARD_API_URL + '/me?address=' + addr, { cache: 'no-store' });
-      const json = await res.json();
-      if (!res.ok || json.status !== 1 || !json.data) return;
-      const d = json.data;
+      let d;
+      if (STATIC_DATA) {
+        d = await loadStatic(addr);
+        if (!d) return;
+      } else {
+        const res = await fetch(LEADERBOARD_API_URL + '/me?address=' + addr, { cache: 'no-store' });
+        const json = await res.json();
+        if (!res.ok || json.status !== 1 || !json.data) return;
+        d = json.data;
+      }
       const vol = Number(d.total_tx_volume) || 0;
       const reward = Number(d.reward) || 0;
       document.getElementById('my-addr').textContent = d.creator_address || '';

@@ -198,7 +198,7 @@ PAIRS = [
     ("'在榜单内上下滑动查看前 ' + shown + ' 名'", "'Scroll within the table to see the top ' + shown"),
     ("'交易量排名，公示前 ' + shown + ' 名'", "'Volume ranking, top ' + shown + ' shown'"),
     ("'（UTC+8）'", "' (UTC+8)'"),
-    ("frozen() ? '活动已结束 · 榜单已定格' : '自动刷新 · 每 30 秒'", "frozen() ? 'Event ended · Leaderboard final' : 'Auto-refresh · every 30 s'"),
+    ("frozen() ? '活动已结束 · 榜单已定格' : STATIC_DATA ? '自动更新 · 约每 10 分钟' : '自动刷新 · 每 30 秒'", "frozen() ? 'Event ended · Leaderboard final' : STATIC_DATA ? 'Auto-update · about every 10 min' : 'Auto-refresh · every 30 s'"),
     ("status.textContent = '开赛后公布'", "status.textContent = 'Available after launch'"),
     ("textContent = '开赛前为上榜门槛'", "textContent = 'Minimum to qualify before launch'"),
     ("status.textContent = '正在刷新'", "status.textContent = 'Refreshing'"),
