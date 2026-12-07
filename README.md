@@ -22,3 +22,23 @@
 ## 待办
 - 后端公开榜单接口（地址打码，字段同第一季）。活动二按交易额判定，和排行榜同一口径，接口字段同第一季即可。
 - 结算用完整数据不得放进页面或仓库。
+
+## 双域名 · 国内免翻墙版（12/07 起）
+
+ave.ai 主域名国内被墙（studio.ave.ai 中转、上游接口也是公司域名，国内都连不上），所以同一份页面发两个地址：
+
+| | 海外版 | 国内版 |
+|---|---|---|
+| 地址 | https://referral-race01.ave.ai/ | https://oft.aveai.trade/ |
+| 仓库 | pc-h5-allpages/oft（本仓库，源码） | alexmarketing001/oft-s2-cn（只放生成好的页面，别直接改） |
+| 榜单数据 | 浏览器每 30 秒请求 studio.ave.ai/oft2-board 中转 | 读同站静态文件 /data/board.json、/data/me.json，约每 10 分钟更新 |
+
+国内版数据链路：studio 定时器 `ave-race-oft2-cn.timer`（每 10 分钟）→ `/opt/ave-race/oft2_cn_publish.py` 读本机中转结果 + 上游全量明细 →
+写 `data/board.json`（榜单，地址已打码）和 `data/me.json`（「我的交易量」查找表，键是小写地址的 sha256 前 20 位，不含完整地址）→
+用仓库专用部署密钥推到 oft-s2-cn → GitHub Pages 重新发布。脚本 12/18 18:00 后自动停发。
+
+页面怎么区分：`body.src.html` 里 `STATIC_DATA` 只在域名是 aveai.trade 时为真，此时改读 /data/ 下的文件、状态显示「约每 10 分钟」、更新时间用数据本身的时间；海外版行为不变。
+
+上线流程：本仓库改完 → `python3 build_page.py` → 推送本仓库（海外版）→ `./deploy_cn.sh`（生成国内版、推到 oft-s2-cn，被 studio 的数据提交挡住会自动合并重推）。
+回归测试 S1–S5 覆盖国内版。
+
