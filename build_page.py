@@ -4,6 +4,7 @@
 用法：python3 build_page.py
 """
 import base64
+import os
 import urllib.parse
 import pathlib
 import re
@@ -92,7 +93,10 @@ board_rows = ''.join(
 board_rows += (f'<tr class="rest-row tier-start"><td colspan="4">第 {PUBLIC + 1}–300 名奖励见奖励分配表，'
                f'榜单仅公示前 {PUBLIC} 名，最终名次以活动结束后的审核结果为准。</td></tr>')
 
-SITE = 'https://referral-race01.ave.ai/'
+# 12/07 ave.ai 国内被墙，双域名同时启用：本仓库 referral-race01.ave.ai（海外，pc-h5-allpages/oft），
+# 国内版 oft.aveai.trade（alexmarketing001/oft-s2-cn，deploy_cn.sh 用 OFT_SITE / OFT_OUT 生成到那个仓库）。页面内容两边一样，只有分享卡片地址不同。
+SITE = os.environ.get('OFT_SITE', 'https://referral-race01.ave.ai/')
+OUT_DIR = pathlib.Path(os.environ['OFT_OUT']).resolve() if os.environ.get('OFT_OUT') else HERE
 tpl = TEMPLATE.read_text()
 ave_logo = re.search(r'class="ave-logo" src="(data:[^"]+)"', tpl).group(1)
 head = tpl[:tpl.index("</style>")].replace("content=\"#13294b\"", "content=\"#070b3a\"")
@@ -192,8 +196,8 @@ for _name, _h in (('中文版', head_zh + body), ('英文版', head_en + body_en
     _bad = re.findall(r'(?<![A-Za-z0-9_+/])AVE(?![A-Za-z0-9_+/=])', re.sub(r'data:[^"\')\s]+', '', _h))
     assert not _bad, f'{_name}出现大写 AVE（品牌名要写 Ave）：{len(_bad)} 处'
 
-for path, h, b in ((HERE / 'index.html', head_zh, body), (HERE / 'en' / 'index.html', head_en, body_en)):
-    path.parent.mkdir(exist_ok=True)
+for path, h, b in ((OUT_DIR / 'index.html', head_zh, body), (OUT_DIR / 'en' / 'index.html', head_en, body_en)):
+    path.parent.mkdir(parents=True, exist_ok=True)
     out = h + extra_css + '\n  </style>\n</head>\n' + b
     path.write_text(out)
-    print(path.relative_to(HERE), len(out), 'bytes')
+    print(path, len(out), 'bytes')
