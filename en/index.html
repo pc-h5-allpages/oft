@@ -1160,6 +1160,9 @@ document.querySelector('.lang-switch')?.addEventListener('click', e => {
 // 「一键入群」只在手机上显示：ave://link.ave.ai/community/group?id=（实测可用）；App 外 2 秒没打开就提示，电脑上用二维码。
 const TRADE = { token: '0x90ba17416946622b37a833580aaebb2512558858', chain: 'anubis', symbol: 'OFT', web: 'https://ave.ai/token/0x90ba17416946622b37a833580aaebb2512558858-anubis', link: 'ave://open/v1?checkLogin=&miniVersion=&url=native%3A%2F%2Fm.ave.ai%2Fkline%2Findex%3Ftoken%3D0x90ba17416946622b37a833580aaebb2512558858%26chain%3Danubis%26symbol%3DOFT', android: 'ave://openapp/kline?token=0x90ba17416946622b37a833580aaebb2512558858&chain=anubis', route: 'native://m.ave.ai/kline/index?token=0x90ba17416946622b37a833580aaebb2512558858&chain=anubis&symbol=OFT' };
 const COMMUNITY_LINK = 'ave://link.ave.ai/community/group?id=' + encodeURIComponent('@TGS#2XDDC6S5CF');
+// iOS Ave Wallet Pro 内走桥接 routeTo 原生路由（模块 community / 路径 group，和去交易、跨链同一写法），不出 App；
+// 用 ave:// 外链时手机里同时装了老版 Ave App 会被系统交给老 App（12/09 link 实测跳到老 App 的 memetracker）。
+const COMMUNITY_ROUTE = 'native://m.ave.ai/community/group?id=' + encodeURIComponent('@TGS#2XDDC6S5CF');
 const TIPS = {
   trade: 'If the trading page didn’t open, the $OFT contract is copied. Paste it into Ave search to trade',
   joinApp: 'If the community didn’t open, save the image and use Scan on the Wallet page to join',
@@ -1258,6 +1261,9 @@ document.addEventListener('click', e => {
   box.hidden = false;
   btn.addEventListener('click', e => {
     e.preventDefault();
+    if (inAveApp() && iosBridgeAvailable()) {
+      try { withIosBridge(bridge => bridge.callHandler('iosJSAPI', { method: 'routeTo', data: [COMMUNITY_ROUTE] }, () => {})); setTimeout(() => { if (!document.hidden) showToast(TIPS.joinApp); }, 2000); return; } catch {}
+    }
     if (inAveApp()) return openAndWatch(COMMUNITY_LINK, 1500, () => showToast(TIPS.joinApp));
     quietCopy(COMMUNITY_LINK);
     openAndWatch(COMMUNITY_LINK, 2000, () => showToast(TIPS.joinWeb));
