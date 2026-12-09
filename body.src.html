@@ -1,5 +1,11 @@
 <body>
   <a class="skip-link" href="#main">跳转至活动内容</a>
+  <div class="dl-bar" id="dl-bar" hidden><div class="wrap">
+    <img class="dl-logo" src="{{AVE_LOGO}}" width="28" height="25" alt="">
+    <p class="dl-text"><b>下载 Ave App</b><span>交易 $OFT、看榜单、进社群</span></p>
+    <a class="dl-btn" id="dl-btn" href="https://ave.ai/download" target="_blank" rel="noopener noreferrer">下载 App</a>
+    <button class="dl-close" id="dl-close" type="button" aria-label="关闭下载提示">×</button>
+  </div></div>
   <header class="topbar"><div class="wrap">
     <a class="brand" href="https://ave.ai/" target="_blank" rel="noopener noreferrer" aria-label="打开 Ave.ai 官网"><img class="ave-logo" src="{{AVE_LOGO}}" width="34" height="30" alt="">Ave<span>.ai</span></a>
     <span class="cross" aria-hidden="true">×</span>
@@ -329,6 +335,23 @@ document.addEventListener('click', e => {
     if (inAveApp()) return openAndWatch(COMMUNITY_LINK, 1500, () => showToast(TIPS.joinApp));
     quietCopy(COMMUNITY_LINK);
     openAndWatch(COMMUNITY_LINK, 2000, () => showToast(TIPS.joinWeb));
+  });
+})();
+
+// App 外（手机/电脑浏览器）顶部显示「下载 Ave App」引导，App 内不显示（12/09 link 建议，拉新）。
+// 海外版用 ave.ai/download；国内版 ave.ai 被墙，等 Ethan / Lucky 给免翻墙下载地址填进 DOWNLOAD_URL_CN，空着就不显示。
+const DOWNLOAD_URL = 'https://ave.ai/download';
+const DOWNLOAD_URL_CN = '';
+(() => {
+  const bar = document.getElementById('dl-bar');
+  const url = STATIC_DATA ? DOWNLOAD_URL_CN : DOWNLOAD_URL;
+  if (!bar || inAveApp() || !url) return;
+  try { if (sessionStorage.getItem('oft2-dl-closed')) return; } catch {}
+  document.getElementById('dl-btn').href = url;
+  bar.hidden = false;
+  document.getElementById('dl-close').addEventListener('click', () => {
+    bar.hidden = true;
+    try { sessionStorage.setItem('oft2-dl-closed', '1'); } catch {}
   });
 })();
 
