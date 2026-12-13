@@ -23,6 +23,7 @@
         <p class="hero-pool"><b>50,000</b><span>USDT 交易赛总奖池</span></p>
         <p class="hero-time"><em>活动时间</em>2026.12.05 18:00 — 12.15 18:00（UTC+8）</p>
         <div class="actions"><a class="btn btn-cta" href="{{TRADE_URL}}" data-trade target="_blank" rel="noopener noreferrer">去交易 $OFT <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" href="#rewards">查看活动详情 <span aria-hidden="true">↓</span></a></div>
+        <p class="share-row" data-share-wrap hidden><button type="button" class="share-link" data-share><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/></svg><span>分享活动到社群</span></button></p>
       </div>
   </div></section>
 
@@ -143,7 +144,7 @@
     <a class="social-link" href="https://x.com/OFTCAT_" target="_blank" rel="noopener noreferrer">$OFT 官方 X <span aria-hidden="true">↗</span></a>
   </div></footer>
 
-  <div class="mobile-action"><a class="btn btn-secondary" href="#leaderboard">查看榜单</a><a class="btn btn-cta" href="{{TRADE_URL}}" data-trade target="_blank" rel="noopener noreferrer">去 Ave 交易 $OFT <span aria-hidden="true">↗</span></a></div>
+  <div class="mobile-action"><button type="button" class="share-mini" data-share data-share-wrap hidden aria-label="分享活动到社群"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/></svg><span>分享</span></button><a class="btn btn-secondary" href="#leaderboard">查看榜单</a><a class="btn btn-cta" href="{{TRADE_URL}}" data-trade target="_blank" rel="noopener noreferrer">去 Ave 交易 $OFT <span aria-hidden="true">↗</span></a></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 // ===== 活动配置 =====
@@ -353,6 +354,46 @@ const DOWNLOAD_URL_CN = '';
     bar.hidden = true;
     try { sessionStorage.setItem('oft2-dl-closed', '1'); } catch {}
   });
+})();
+
+// 「分享到社群」过渡方案（12/13）：App 内点击 → 复制活动文案 + 本页链接 → 跳 App 社交页（社群列表），用户进群粘贴发送。
+// 等产研出 shareToCommunity 桥方法后改成原生选群发卡片。只在 App 内显示，活动结束后隐藏。
+const SHARE_ROUTE = 'native://m.ave.ai/favorite/index?favoriteType=community';
+const SHARE_TEXT = '🔥 Ave × $OFT 交易狂欢赛第二季进行中！\n总奖池 50,000 U，在 Ave 交易官方 $OFT 即自动参赛，12/15 18:00（UTC+8）截止\n活动详情和实时榜单 👉 ';
+const SHARE_TIPS = {
+  copied: '活动文案已复制，正在打开社群：进群后在输入框长按粘贴发送',
+  fail: '文案已复制：请在 Ave App 底部进入「社交」，选择社群后粘贴发送',
+};
+function copyText(text) {
+  let ok = false;
+  try {
+    const t = Object.assign(document.createElement('textarea'), { value: text, readOnly: true });
+    t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+    ok = document.execCommand('copy'); t.remove();
+  } catch {}
+  try { navigator.clipboard?.writeText(text).catch(() => {}); } catch {}
+  return ok;
+}
+function shareToCommunity() {
+  copyText(SHARE_TEXT + location.origin + location.pathname);
+  showToast(SHARE_TIPS.copied);
+  setTimeout(() => {
+    try {
+      if (iosBridgeAvailable()) {
+        withIosBridge(bridge => bridge.callHandler('iosJSAPI', { method: 'routeTo', data: [SHARE_ROUTE] }, () => {}));
+        setTimeout(() => { if (!document.hidden) showToast(SHARE_TIPS.fail); }, 2000);
+        return;
+      }
+    } catch {}
+    openAndWatch('ave://open/v1?checkLogin=&miniVersion=&url=' + encodeURIComponent(SHARE_ROUTE), 1500, () => showToast(SHARE_TIPS.fail));
+  }, 1200);
+}
+(() => {
+  if (!inAveApp() || (endsAt != null && Date.now() >= endsAt)) return;
+  document.querySelectorAll('[data-share-wrap]').forEach(el => { el.hidden = false; });
+  document.body.classList.add('can-share');
+  document.querySelectorAll('[data-share]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); shareToCommunity(); }));
 })();
 
 document.getElementById('save-community')?.addEventListener('click', () => {
