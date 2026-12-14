@@ -26,7 +26,7 @@ TRADE_APP_LINK = 'ave://open/v1?checkLogin=&miniVersion=&url=' + urllib.parse.qu
 # 安卓用安卓自己的路由文档（「Ave url、H5跳转app页面对照表」打开k线页）：技术 12/05 补充——双端 2.4.0 才统一路由，
 # 统一路由只覆盖新版；K 线这类老功能要用各端自己的路由，老版本安卓也能跳
 TRADE_ANDROID_LINK = f'ave://openapp/kline?token={CONTRACT}&chain={CHAIN}'
-COMMUNITY_GROUP_ID = '@TGS#2XDDC6S5CF'
+COMMUNITY_GROUP_ID = '@TGS#_96668536'
 # 跨链引导（12/06 Freya：九成用户得先把钱跨到 Anubis Chain）。「Ave 路由」文档「交易-跨链」native://m.ave.ai/trade/index?tradeType=bridge（iOS 1.1.0 起）；
 # 安卓老路由文档没有跨链入口，安卓 3.0.0 起与 iOS 路由对齐，所以双端都走完整路由 ave://open/v1。App 外打开网页版 ave.ai/bridge。
 BRIDGE_URL = 'https://ave.ai/bridge'
