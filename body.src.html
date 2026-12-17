@@ -156,6 +156,9 @@ const LEADERBOARD_API_URL = 'https://studio.ave.ai/oft2-board';
 // 12/07 国内免翻墙版：ave.ai 国内被墙，studio.ave.ai 和上游接口国内都连不上。页面在国内版域名 oft.aveai.trade 时
 // 改读同站静态文件 /data/board.json、/data/me.json（studio 的 oft2_cn_publish.py 每 10 分钟写进 alexmarketing001/oft-s2-cn 并推送）。
 const STATIC_DATA = /(^|\.)aveai\.trade$/i.test(location.hostname);  // 只认国内版域名；海外版 referral-race01.ave.ai 照旧走 studio 中转
+// 12/17 结算完成：最终获奖名单由 oft-s2/settlement/build_settlement.py 生成（assets/settlement.json，只含打码地址），构建时内嵌。
+// 有结算数据时榜单、瓜分池、社群激励都显示核验后的最终结果，不再请求实时接口；App 内「我的结果」读 /assets/settle-me.json（键 = sha256(小写地址) 前 20 位）。
+const SETTLEMENT = {{SETTLEMENT}};
 // ====================
 
 const startsAt = START_AT ? Date.parse(START_AT) : null;
@@ -518,6 +521,11 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
     const reward = document.createElement('td');
     reward.className = 'numeric reward-cell';
     reward.textContent = countFormat.format(rewardForRank(position)) + ' U';
+    if (row && row.cancelled) {
+      tr.classList.add('row-cancelled');
+      reward.classList.add('reward-cancelled');
+      reward.textContent = '核验取消';
+    }
     if (row && row.locked) {
       tr.classList.add('row-locked');
       reward.classList.add('reward-locked');
@@ -592,14 +600,16 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
       if (before && before !== node.textContent) { node.classList.remove('ls-bump'); void node.offsetWidth; node.classList.add('ls-bump'); }
     };
     set('.ls-n', [countFormat.format(o.n)]);
-    set('.ls-each', o.n > 0 ? moneyParts(o.prize / o.n) : ['—']);
-    el.querySelector('.ls-n-label').textContent = '当前达标人数';
-    el.querySelector('.ls-each-label').textContent = '按当前人数每人约得';
+    set('.ls-each', o.each != null ? moneyParts(o.each) : o.n > 0 ? moneyParts(o.prize / o.n) : ['—']);
+    el.querySelector('.ls-n-label').textContent = o.each != null ? '核验后有效人数' : '当前达标人数';
+    el.querySelector('.ls-each-label').textContent = o.each != null ? '每人奖励' : '按当前人数每人约得';
     el.querySelector('.ls-note').textContent = o.n > 0 ? o.note : o.emptyNote;
   }
   const poolLive = document.getElementById('pool-live');
   let poolTime = null;
   function renderPool(n) {
+    if (SETTLEMENT) return renderLive(poolLive, { n: SETTLEMENT.pool.n, each: SETTLEMENT.pool.each, final: true, finalTag: '已结算', time: null, timeLabel: '',
+      note: '人数为经过多账号核验后的有效人数，奖励以 USDT 等值空投发放至获奖地址', emptyNote: '' });
     renderLive(poolLive, n == null ? null : {
       n, prize: POOL_PRIZE, final: frozen(), finalTag: '已定格', time: (STATIC_DATA && poolTime) || Date.now(), timeLabel: '更新于 ',
       note: '人数随交易实时变化，最终以活动结束后核验的人数为准',
@@ -608,6 +618,8 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
   }
   const communityLive = document.getElementById('community-live');
   function renderCommunity(c) {
+    if (SETTLEMENT) return renderLive(communityLive, { n: SETTLEMENT.community.n, each: SETTLEMENT.community.each, final: true, finalTag: '已结算', time: null, timeLabel: '',
+      note: '人数为经过多账号核验后的有效人数，奖励以 USDT 等值空投发放至获奖地址', emptyNote: '' });
     renderLive(communityLive, c == null ? null : {
       n: c.n, prize: COMMUNITY_PRIZE, final: c.final, finalTag: '已定稿', time: Number.isFinite(c.checkedAt) ? c.checkedAt : null, timeLabel: '核对于 ',
       note: c.final ? '已按收官时（12/15 18:00）的社群成员定稿，最终以核验后的人数为准' : '社群成员约每 10 分钟核对一次，收官时仍在群内才计入，最终以核验后的人数为准',
@@ -630,7 +642,9 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
     for (let position = 1; position <= shown; position++) fragment.append(buildRow(position, rowsByRank.get(position)));
     if (shown < TOTAL_PRIZE_RANKS) fragment.append(buildRestRow(shown));
     renderThresholds(snapshot, new Map(snapshot.rows.filter(row => !row.locked).map(row => [row.rank, row])));  // 门槛只按已达 500 U 的名次算
-    boardSub.textContent = (shown >= TOTAL_PRIZE_RANKS ? '公示全部 300 个获奖名次' : '榜单公示前 ' + shown + ' 名，奖励覆盖前 300 名') + '，上榜门槛 500 U；仅统计 Ave.ai 上 Anubis Chain 官方 $OFT 的交易';
+    boardSub.textContent = SETTLEMENT
+      ? '最终获奖名单：前 300 名中 ' + SETTLEMENT.rank_winners + ' 个名次获奖，' + SETTLEMENT.rank_cancelled + ' 个名次经多账号核验取消（不递补）'
+      : (shown >= TOTAL_PRIZE_RANKS ? '公示全部 300 个获奖名次' : '榜单公示前 ' + shown + ' 名，奖励覆盖前 300 名') + '，上榜门槛 500 U；仅统计 Ave.ai 上 Anubis Chain 官方 $OFT 的交易';
     scrollHint.textContent = '在榜单内上下滑动查看前 ' + shown + ' 名';
     table.setAttribute('aria-label', '交易量排名，公示前 ' + shown + ' 名');
     body.replaceChildren(fragment);
@@ -641,12 +655,28 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
     renderPool(snapshot.poolQualified);
     renderCommunity(snapshot.community);
     totalVolume.textContent = snapshot.total == null ? '—' : volumeFormat.format(snapshot.total);
+    hasSnapshot = true;
+    status.dataset.state = 'ready';
+    if (SETTLEMENT) {
+      status.textContent = '已结算 · 最终获奖名单';
+      updatedAt.parentElement.replaceChildren('结算日期：', Object.assign(updatedAt, { textContent: SETTLEMENT.settled_at }));
+      updatedAt.setAttribute('datetime', SETTLEMENT.settled_at);
+      return;
+    }
     const now = STATIC_DATA && snapshot.updatedAt ? new Date(snapshot.updatedAt) : new Date();  // 国内版显示数据本身的更新时间
     updatedAt.textContent = dateFormat.format(now) + '（UTC+8）';
     updatedAt.setAttribute('datetime', now.toISOString());
-    hasSnapshot = true;
     status.textContent = frozen() ? '活动已结束 · 榜单已定格' : STATIC_DATA ? '自动更新 · 约每 10 分钟' : '自动刷新 · 每 30 秒';
-    status.dataset.state = 'ready';
+  }
+
+  if (SETTLEMENT) {
+    refreshButton.hidden = true;
+    document.querySelectorAll('.thresholds, .th-note').forEach(el => { el.style.display = 'none'; });   // 冲榜门槛结算后没意义
+    document.querySelector('.board-table .th-prefix').textContent = '最终';
+    document.querySelector('.board-foot + .note').textContent = '已按多账号核验完成结算：核验取消的名次不递补，奖励以 USDT 等值空投发放至获奖地址。';
+    render({ rows: SETTLEMENT.rows.map(([rank, address, volume, prize]) => ({ rank, address, volume, locked: false, cancelled: prize === 0 })),
+      traders: SETTLEMENT.traders, total: SETTLEMENT.total, publicRanks: TOTAL_PRIZE_RANKS, poolQualified: SETTLEMENT.pool.n, community: null, updatedAt: null });
+    return;
   }
 
   if (!LEADERBOARD_API_URL) {
@@ -714,6 +744,10 @@ const MY_TXT = {
   poolOk: '已达标，参与平分 10,000 U',
   communityOk: '交易已满 20 U，收官时在官方社群内即可',
   updated: '更新于 ',
+  settledTitle: '我的最终结果', settledNote: '活动已结算：以上为多账号核验后的最终奖励，以 USDT 等值空投发放至获奖地址',
+  rankWin: r => '第 ' + r + ' 名', total: '最终奖励合计', none: '未获奖', rankNo: '未进入获奖名次', poolNo: '未达标（满 200 U）', commNo: '未获得',
+  st2: '本账号的奖励已合并发放到同账号的另一个地址', st3: '经多账号核验，本账号的获奖资格已取消', st0: '本地址未获得奖励',
+  notFound: '本地址在活动期间没有 $OFT 交易记录',
 };
 (() => {
   const panel = document.getElementById('my-stats');
@@ -772,8 +806,39 @@ const MY_TXT = {
       rank: it ? it[0] : null, ranking_rank: it ? it[2] : null, reward: it ? it[3] : '0',
       ranking_min_volume: t.ranking_min_volume, pool_min_volume: t.pool_min_volume, updated_at: t.updated_at };
   }
+  // 结算后：读 /assets/settle-me.json，显示最终奖励（[交易量, 本地址到账, 排行榜名次, 瓜分池, 社群激励, 状态 0 未获奖/1 获奖/2 发到同账号另一地址/3 核验取消]）
+  async function loadSettled(addr) {
+    const res = await fetch('/assets/settle-me.json', { cache: 'no-cache' });
+    const t = await res.json();
+    if (!res.ok || !t.items) return;
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(addr.toLowerCase()));
+    const it = t.items[[...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 20)];
+    const a = addr.toLowerCase();
+    document.getElementById('my-title').textContent = MY_TXT.settledTitle;
+    document.querySelector('#my-stats .my-note').textContent = MY_TXT.settledNote;
+    document.getElementById('my-addr').textContent = a.slice(0, 6) + '****' + a.slice(-4);
+    document.getElementById('my-time').textContent = '';
+    const [vol, amt, rank, pool, comm, st] = it || [0, 0, 0, 0, 0, 0];
+    document.getElementById('my-volume').replaceChildren(fmt2.format(vol), Object.assign(document.createElement('small'), { textContent: 'U' }));
+    document.getElementById('my-rank').textContent = !it ? MY_TXT.notFound : st === 1 ? '' : MY_TXT['st' + st];
+    const line = (label, text, ok) => {
+      const li = document.createElement('li'); li.className = ok ? 'is-ok' : '';
+      const head = document.createElement('div'); head.className = 'my-goal-head';
+      const name = document.createElement('span'); name.textContent = label;
+      const v = document.createElement('b'); v.textContent = text;
+      head.append(name, v); li.append(head); return li;
+    };
+    const u = v => fmt2.format(v) + ' U';
+    document.getElementById('my-goals').replaceChildren(
+      line(MY_TXT.board, rank ? MY_TXT.rankWin(rank) + ' · ' + u(amt - pool - comm) : MY_TXT.rankNo, !!rank),
+      line(MY_TXT.pool, pool ? u(pool) : MY_TXT.poolNo, !!pool),
+      line(MY_TXT.community, comm ? u(comm) : MY_TXT.commNo, !!comm),
+      line(MY_TXT.total, amt ? u(amt) : MY_TXT.none, !!amt));
+    panel.hidden = false;
+  }
   async function load(addr) {
     try {
+      if (SETTLEMENT) return await loadSettled(addr);
       let d;
       if (STATIC_DATA) {
         d = await loadStatic(addr);
@@ -802,6 +867,7 @@ const MY_TXT = {
   getAppWallet().then(addr => {
     if (!addr) return;
     load(addr);
+    if (SETTLEMENT) return;
     const timer = setInterval(() => { if (endsAt != null && Date.now() > endsAt + 30 * 60000) return clearInterval(timer); if (!document.hidden) load(addr); }, 60000);
   });
 })();

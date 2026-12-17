@@ -572,3 +572,6 @@ footer,.footer-event,.social-link{color:#5a6080}
   .can-share .mobile-action .share-mini{flex:0 0 52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:1px solid rgba(255,255,255,.35);border-radius:10px;color:#fff;font:inherit;font-size:12px;cursor:pointer;min-height:48px;padding:0}
   .can-share .mobile-action .btn-secondary{flex:0 0 28%}
 }
+/* 12/17 结算：核验取消的名次 */
+.board-table tr.row-cancelled .wallet-address,.board-table tr.row-cancelled .numeric{color:var(--muted)}
+.board-table .reward-cell.reward-cancelled{color:#ff8fa3;font-weight:600;font-size:13px;white-space:nowrap}

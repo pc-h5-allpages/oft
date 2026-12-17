@@ -11,6 +11,7 @@ git -C "$CN" pull -q --rebase origin main 2>/dev/null || true
 OFT_SITE="$SITE" OFT_OUT="$CN" python3 "$HERE/build_page.py" >/dev/null
 mkdir -p "$CN/assets"
 cp "$HERE/assets/og-zh.png" "$HERE/assets/og-en.png" "$CN/assets/"
+[ -f "$HERE/assets/settle-me.json" ] && cp "$HERE/assets/settle-me.json" "$CN/assets/"   # 12/17 结算后 App 内「我的结果」查询表
 printf 'oft.aveai.trade' > "$CN/CNAME"
 cat > "$CN/README.md" <<'MD'
 # Ave × $OFT 交易狂欢赛第二季 · 国内域名版

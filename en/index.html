@@ -965,6 +965,9 @@ footer,.footer-event,.social-link{color:#5a6080}
   .can-share .mobile-action .share-mini{flex:0 0 52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:1px solid rgba(255,255,255,.35);border-radius:10px;color:#fff;font:inherit;font-size:12px;cursor:pointer;min-height:48px;padding:0}
   .can-share .mobile-action .btn-secondary{flex:0 0 28%}
 }
+/* 12/17 结算：核验取消的名次 */
+.board-table tr.row-cancelled .wallet-address,.board-table tr.row-cancelled .numeric{color:var(--muted)}
+.board-table .reward-cell.reward-cancelled{color:#ff8fa3;font-weight:600;font-size:13px;white-space:nowrap}
 
   </style>
 </head>
@@ -1126,6 +1129,9 @@ const LEADERBOARD_API_URL = 'https://studio.ave.ai/oft2-board';
 // 12/07 国内免翻墙版：ave.ai 国内被墙，studio.ave.ai 和上游接口国内都连不上。页面在国内版域名 oft.aveai.trade 时
 // 改读同站静态文件 /data/board.json、/data/me.json（studio 的 oft2_cn_publish.py 每 10 分钟写进 alexmarketing001/oft-s2-cn 并推送）。
 const STATIC_DATA = /(^|\.)aveai\.trade$/i.test(location.hostname);  // 只认国内版域名；海外版 referral-race01.ave.ai 照旧走 studio 中转
+// 12/17 结算完成：最终获奖名单由 oft-s2/settlement/build_settlement.py 生成（assets/settlement.json，只含打码地址），构建时内嵌。
+// 有结算数据时榜单、瓜分池、社群激励都显示核验后的最终结果，不再请求实时接口；App 内「我的结果」读 /assets/settle-me.json（键 = sha256(小写地址) 前 20 位）。
+const SETTLEMENT = {"settled_at":"2026-12-17","traders":8356,"total":4364483.75,"rank_winners":229,"rank_cancelled":71,"rank_paid":27380,"pool":{"n":1323,"each":7.55},"community":{"n":1261,"each":7.93},"rows":[[1,"0x9103****e3a9",520749.01,6000],[2,"0x50d9****cd9b",492749.4,4000],[3,"0xc5d9****64b9",452388.87,3000],[4,"0x2bf5****444e",202386.32,500],[5,"0x66b1****46e6",77535.9,500],[6,"0x1480****d94f",62277.36,500],[7,"0xc9e0****25e3",56515.47,500],[8,"0xd507****1276",54613.38,500],[9,"0x801f****0f4f",53410.69,500],[10,"0xb405****d4f2",51866.92,500],[11,"0x4bfd****1b09",51790.46,300],[12,"0x7e1e****9ffc",49937.35,300],[13,"0xb61c****83a5",45701.84,0],[14,"0xd963****ba97",43923.15,300],[15,"0x3b02****4278",43761.28,300],[16,"0x9199****bff2",41583.96,0],[17,"0xa08a****c2a4",36373.87,300],[18,"0x7198****56ba",35768.46,300],[19,"0x2deb****7493",35189.93,300],[20,"0x2152****959e",34373.19,300],[21,"0xcb86****0ef2",33846.53,300],[22,"0x148e****af08",33319.41,300],[23,"0x5d37****e83c",33023.47,300],[24,"0x78df****45d9",33018.48,0],[25,"0x2da6****ca90",32792.14,300],[26,"0x01e1****b170",32314.77,300],[27,"0x36e5****9f3a",32010.04,300],[28,"0xf175****c82b",31277.93,300],[29,"0xae98****8003",30264.61,300],[30,"0xb86e****5006",30099.65,300],[31,"0xccab****bb13",30028.28,50],[32,"0x3b0c****92ac",28896.49,0],[33,"0x7578****2370",28893.54,50],[34,"0x0646****4c12",28818.51,50],[35,"0x1996****7e94",27815.92,50],[36,"0xd1f9****13a8",27786.59,50],[37,"0x8252****ce4b",27459.03,0],[38,"0xe9cc****b6bf",26429.8,50],[39,"0x1007****20f2",25333.06,50],[40,"0x4884****7f1a",25320.48,50],[41,"0xcb47****43c3",25140.44,50],[42,"0x265d****bbfb",23991.26,50],[43,"0x5d6a****8115",22594.12,50],[44,"0x6183****5dfb",16225.96,0],[45,"0x4c40****5a70",15275.72,50],[46,"0x604e****2a1d",14717.69,50],[47,"0x967e****a445",14312.67,50],[48,"0x7264****edbb",14240.63,50],[49,"0x82b0****b4b0",13844.73,50],[50,"0xaa29****e391",13048.98,50],[51,"0x7724****2dd6",12654.79,50],[52,"0xbfcf****9da5",10133.12,50],[53,"0xff16****d589",9973.25,50],[54,"0x8851****8fe4",9556.18,0],[55,"0x2669****fd9b",9542.24,50],[56,"0x8937****11c8",8795.67,50],[57,"0x2d83****7c6c",8309.08,50],[58,"0x4d98****364a",7441.27,50],[59,"0x03df****dbd0",6985.93,50],[60,"0x1f26****2571",6969.43,50],[61,"0xb9f0****ddce",5964.64,50],[62,"0x24d2****fda2",5954.77,50],[63,"0x5ce6****845c",5648.0,50],[64,"0xb0d6****8021",5167.74,50],[65,"0xeca3****8e2f",5063.77,50],[66,"0xb751****7604",4860.85,50],[67,"0x74bd****cab0",4758.35,50],[68,"0x4386****37bd",4683.75,50],[69,"0xc139****651d",4515.0,50],[70,"0x2bfe****8199",4374.1,50],[71,"0xde91****7fb5",4346.96,50],[72,"0xe8ef****11e7",4187.08,50],[73,"0xec6a****dbf0",4128.99,50],[74,"0x8066****513c",4031.07,50],[75,"0x010d****8830",3869.04,50],[76,"0x562f****cc81",3806.55,50],[77,"0xd65a****afa1",3779.13,50],[78,"0x264b****1e82",3702.37,50],[79,"0x2060****59d3",3624.07,50],[80,"0x8809****ef3d",3600.67,0],[81,"0x6472****80f3",3466.15,50],[82,"0x3459****d44d",3448.76,50],[83,"0xd13e****6a58",3409.39,50],[84,"0x3a2e****73f0",3394.33,50],[85,"0x5749****d3a9",3381.98,50],[86,"0x180c****a3c4",3379.07,50],[87,"0xbcf5****a7f3",3375.06,0],[88,"0x5d62****7d2f",3369.86,0],[89,"0x62ee****82c2",3303.89,50],[90,"0xbf9c****65a3",3238.64,50],[91,"0xb754****d6cd",3223.84,50],[92,"0x537f****99d3",3188.85,0],[93,"0xdc21****6fba",3174.77,0],[94,"0xb203****f6cc",3165.1,50],[95,"0x7c30****ec0d",3042.42,50],[96,"0x3057****8e2c",3037.65,50],[97,"0x4280****77bf",2995.42,0],[98,"0x5007****7198",2916.43,50],[99,"0xf942****90f8",2835.95,0],[100,"0xe7b0****964e",2823.17,0],[101,"0xe4b0****9860",2822.98,0],[102,"0x13c3****5f6c",2811.56,0],[103,"0x4845****3ac0",2799.94,0],[104,"0x3b30****9732",2796.03,0],[105,"0x6063****d72f",2793.96,0],[106,"0xd8ca****ec04",2752.71,20],[107,"0x54e2****e3b4",2700.11,0],[108,"0x8dbe****8703",2669.23,20],[109,"0x9440****c1d2",2632.72,20],[110,"0xce2d****5e9d",2498.77,0],[111,"0x0286****93d5",2440.92,0],[112,"0x0556****3cb8",2407.54,20],[113,"0x9c1e****7308",2215.69,0],[114,"0xf95d****c71e",2120.46,20],[115,"0xc66d****2b34",2003.17,20],[116,"0xf4a0****40c8",1910.82,20],[117,"0x3b49****4162",1827.49,0],[118,"0x7340****0a4c",1772.46,20],[119,"0xc93a****857a",1741.38,20],[120,"0xc489****32b8",1685.23,20],[121,"0x5ea7****12f8",1642.75,20],[122,"0xb7ff****7c17",1602.35,20],[123,"0xcdc8****7d8c",1600.76,0],[124,"0x3092****0304",1594.86,20],[125,"0x3674****57a0",1571.91,0],[126,"0x4964****13d3",1561.04,20],[127,"0x585c****462b",1552.51,20],[128,"0xaa9e****ccc0",1550.79,20],[129,"0xa8df****a853",1530.31,0],[130,"0x8ad0****94e1",1516.19,20],[131,"0x979b****4650",1514.95,20],[132,"0x44f9****ae14",1499.29,20],[133,"0x3a53****097f",1487.59,0],[134,"0x3b51****3271",1473.38,20],[135,"0xc017****2fa0",1469.69,0],[136,"0xb36a****0030",1454.93,20],[137,"0x9358****6ede",1451.52,20],[138,"0xd757****add7",1447.17,20],[139,"0xb169****9b97",1446.29,20],[140,"0xd793****d799",1436.39,20],[141,"0x8045****650f",1428.59,20],[142,"0x3554****bde3",1424.15,20],[143,"0x989c****bc5c",1406.45,20],[144,"0x96b5****dcc8",1394.03,20],[145,"0x6192****dc65",1393.02,20],[146,"0xd530****7c6b",1390.59,20],[147,"0x04bd****389f",1386.3,20],[148,"0xeb25****58eb",1386.15,20],[149,"0x2662****fd6e",1371.09,20],[150,"0x8b37****49d4",1369.51,20],[151,"0xb8a3****9e8c",1368.79,20],[152,"0x13ea****e5f8",1367.23,20],[153,"0x3e31****d440",1362.63,20],[154,"0xeee7****7c9f",1361.33,20],[155,"0x90e7****1972",1349.49,20],[156,"0x092c****6f34",1345.29,0],[157,"0x6b0d****b23c",1344.6,20],[158,"0xc683****ecc0",1342.44,20],[159,"0x6174****2ff7",1327.28,0],[160,"0x9dda****4de4",1324.42,20],[161,"0x7316****0d56",1324.07,20],[162,"0xd12e****2360",1323.47,20],[163,"0x8cdd****eb4a",1321.63,20],[164,"0x3c82****9fac",1317.59,20],[165,"0x5b3c****608b",1315.66,20],[166,"0xee1c****94dd",1310.5,0],[167,"0x5428****788b",1309.57,20],[168,"0x6bd8****7e1a",1305.4,20],[169,"0x27eb****7b7f",1296.21,20],[170,"0xf496****6c2e",1294.37,20],[171,"0xf8b5****09f4",1289.27,20],[172,"0x08cc****92ed",1287.24,20],[173,"0x1e8e****9768",1279.0,20],[174,"0x9993****6057",1273.78,20],[175,"0x0543****8677",1271.89,20],[176,"0xb8ee****0173",1264.39,20],[177,"0x2bcd****0ef7",1260.33,20],[178,"0xab00****6e9d",1259.93,20],[179,"0xbbdb****414e",1252.11,0],[180,"0x0605****8f2d",1236.41,20],[181,"0xe050****e5b3",1236.24,20],[182,"0x57d6****dbbb",1232.57,20],[183,"0x7ab2****8822",1225.04,20],[184,"0x8463****a7f1",1223.21,20],[185,"0x7bf1****3183",1204.64,20],[186,"0xd127****bc26",1204.63,20],[187,"0x7cc8****301f",1202.67,20],[188,"0xc2db****69d9",1201.76,20],[189,"0x5d72****dcaf",1198.66,0],[190,"0xe2dc****fa70",1187.92,0],[191,"0x730e****121d",1176.94,20],[192,"0x9656****f6f2",1175.41,20],[193,"0xc1e6****f262",1172.28,20],[194,"0x0bc8****10c0",1167.81,20],[195,"0xd5c2****d25b",1166.69,20],[196,"0x982b****1943",1161.14,20],[197,"0xc560****b61c",1159.26,20],[198,"0x7923****bb03",1149.82,0],[199,"0x612e****ae50",1149.28,20],[200,"0x5ac7****fb1c",1148.29,0],[201,"0x9e68****5290",1147.56,0],[202,"0xac75****3c77",1145.65,20],[203,"0x8b5a****93f4",1145.49,20],[204,"0xe026****e166",1139.65,20],[205,"0xcd99****6696",1139.59,20],[206,"0x4835****6c25",1139.55,20],[207,"0x246e****1476",1139.48,20],[208,"0xd918****d7e9",1139.47,20],[209,"0x52fa****f70a",1136.36,20],[210,"0xc6f0****79dd",1136.29,20],[211,"0x82e5****cfff",1134.4,0],[212,"0xb340****3233",1133.93,0],[213,"0x7081****cad0",1133.19,20],[214,"0x1ac4****6062",1131.74,20],[215,"0xcbf4****162d",1129.6,20],[216,"0x404a****ae2a",1127.55,20],[217,"0x3d84****1200",1125.24,20],[218,"0xcf65****a7e9",1117.47,20],[219,"0x87d9****dafb",1116.51,0],[220,"0x6823****0ed8",1115.7,0],[221,"0xe805****5cf4",1115.68,20],[222,"0x464c****4916",1115.57,20],[223,"0x6be0****4ea4",1112.28,20],[224,"0x9e47****0afb",1109.64,20],[225,"0x98b2****d727",1107.77,20],[226,"0x8c06****3643",1106.52,20],[227,"0x7960****5c6b",1106.49,0],[228,"0x70e8****7957",1099.23,0],[229,"0x4c3e****830e",1090.83,0],[230,"0x92f1****be3b",1090.49,20],[231,"0x5e92****5ff1",1083.03,0],[232,"0x7380****fbb6",1082.07,20],[233,"0x5e3b****94ca",1080.96,0],[234,"0xad5b****6283",1080.88,0],[235,"0xfe49****fb18",1079.31,0],[236,"0x6b5c****b31a",1079.26,0],[237,"0x80b5****9490",1079.03,0],[238,"0x21c7****836e",1078.95,0],[239,"0x098e****7680",1078.92,0],[240,"0x32c9****774a",1078.65,0],[241,"0x4343****9ad1",1078.44,20],[242,"0xe987****cbf1",1077.07,0],[243,"0x09fa****0a2d",1076.97,0],[244,"0x5bc0****ac9b",1076.89,0],[245,"0xc6ac****8508",1069.18,20],[246,"0xf729****0c14",1067.99,20],[247,"0x216c****688f",1064.6,0],[248,"0x59fd****7fb1",1061.27,0],[249,"0x8eb6****36cf",1060.03,20],[250,"0xb1ae****91d5",1059.15,0],[251,"0x6604****5308",1058.48,0],[252,"0x5a40****602f",1058.2,20],[253,"0xc39f****26aa",1057.98,0],[254,"0xe7d0****5a96",1057.84,0],[255,"0x2887****2efb",1054.31,20],[256,"0xf953****331e",1051.97,0],[257,"0x1fa9****073e",1048.4,0],[258,"0x0cf6****cad1",1045.61,20],[259,"0x3680****d184",1041.42,20],[260,"0x6fb3****1994",1041.08,20],[261,"0xd52c****debd",1038.39,20],[262,"0xa53c****3017",1037.61,20],[263,"0x6503****a520",1035.42,20],[264,"0x4413****3658",1033.42,20],[265,"0x3bd0****e27d",1032.86,20],[266,"0x25d3****240d",1031.06,20],[267,"0x0174****de10",1026.56,20],[268,"0xcf6c****e34e",1024.68,20],[269,"0x5b22****bf53",1022.49,0],[270,"0x4078****4336",1014.35,20],[271,"0xceab****5404",1010.79,0],[272,"0xa295****dff7",1009.77,20],[273,"0x3882****fc8e",1006.99,20],[274,"0x805c****75ce",996.94,20],[275,"0xab69****4ad6",993.99,20],[276,"0xae6a****7549",989.8,20],[277,"0x9150****403e",989.67,20],[278,"0x2ec6****3a84",989.14,20],[279,"0xdfff****0888",985.11,20],[280,"0x02b1****2a43",978.57,20],[281,"0x6c11****c9ed",976.17,20],[282,"0xc70c****d3e0",972.37,20],[283,"0xe3eb****ff43",970.71,20],[284,"0x5a10****3073",960.78,20],[285,"0x8d79****7432",960.43,20],[286,"0x78d1****c7e1",960.39,20],[287,"0xcd65****11b4",948.49,20],[288,"0x3c87****9d76",942.63,20],[289,"0xab1f****2b10",941.59,20],[290,"0x634b****62d0",940.79,20],[291,"0x0b87****9169",939.46,20],[292,"0x94ca****26e7",938.71,20],[293,"0xd916****a4e8",938.69,20],[294,"0x8cb8****5021",937.58,20],[295,"0x1e14****8020",935.75,0],[296,"0x49f1****2b2d",935.08,20],[297,"0x8978****a0b2",934.54,20],[298,"0x3111****7c2a",933.59,0],[299,"0x6f6a****b797",932.81,20],[300,"0x433b****88df",931.54,0]]};
 // ====================
 
 const startsAt = START_AT ? Date.parse(START_AT) : null;
@@ -1488,6 +1494,11 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
     const reward = document.createElement('td');
     reward.className = 'numeric reward-cell';
     reward.textContent = '$' + countFormat.format(rewardForRank(position));
+    if (row && row.cancelled) {
+      tr.classList.add('row-cancelled');
+      reward.classList.add('reward-cancelled');
+      reward.textContent = 'Removed';
+    }
     if (row && row.locked) {
       tr.classList.add('row-locked');
       reward.classList.add('reward-locked');
@@ -1562,14 +1573,16 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
       if (before && before !== node.textContent) { node.classList.remove('ls-bump'); void node.offsetWidth; node.classList.add('ls-bump'); }
     };
     set('.ls-n', [countFormat.format(o.n)]);
-    set('.ls-each', o.n > 0 ? moneyParts(o.prize / o.n) : ['—']);
-    el.querySelector('.ls-n-label').textContent = 'Qualified now';
-    el.querySelector('.ls-each-label').textContent = 'Est. share each';
+    set('.ls-each', o.each != null ? moneyParts(o.each) : o.n > 0 ? moneyParts(o.prize / o.n) : ['—']);
+    el.querySelector('.ls-n-label').textContent = o.each != null ? 'Verified winners' : 'Qualified now';
+    el.querySelector('.ls-each-label').textContent = o.each != null ? 'Reward each' : 'Est. share each';
     el.querySelector('.ls-note').textContent = o.n > 0 ? o.note : o.emptyNote;
   }
   const poolLive = document.getElementById('pool-live');
   let poolTime = null;
   function renderPool(n) {
+    if (SETTLEMENT) return renderLive(poolLive, { n: SETTLEMENT.pool.n, each: SETTLEMENT.pool.each, final: true, finalTag: 'Settled', time: null, timeLabel: '',
+      note: 'Counted after the multi-account review. Rewards are airdropped as USDT equivalent to winning addresses', emptyNote: '' });
     renderLive(poolLive, n == null ? null : {
       n, prize: POOL_PRIZE, final: frozen(), finalTag: 'Final', time: (STATIC_DATA && poolTime) || Date.now(), timeLabel: 'Updated ',
       note: 'The count changes as people trade. The split uses the verified count after the event',
@@ -1578,6 +1591,8 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
   }
   const communityLive = document.getElementById('community-live');
   function renderCommunity(c) {
+    if (SETTLEMENT) return renderLive(communityLive, { n: SETTLEMENT.community.n, each: SETTLEMENT.community.each, final: true, finalTag: 'Settled', time: null, timeLabel: '',
+      note: 'Counted after the multi-account review. Rewards are airdropped as USDT equivalent to winning addresses', emptyNote: '' });
     renderLive(communityLive, c == null ? null : {
       n: c.n, prize: COMMUNITY_PRIZE, final: c.final, finalTag: 'Final', time: Number.isFinite(c.checkedAt) ? c.checkedAt : null, timeLabel: 'Checked ',
       note: c.final ? 'Final: based on community members at the close (12/15 18:00); the split uses the verified count' : 'Membership is checked about every 10 minutes; you must still be in the community at the close. The split uses the verified count',
@@ -1600,7 +1615,9 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
     for (let position = 1; position <= shown; position++) fragment.append(buildRow(position, rowsByRank.get(position)));
     if (shown < TOTAL_PRIZE_RANKS) fragment.append(buildRestRow(shown));
     renderThresholds(snapshot, new Map(snapshot.rows.filter(row => !row.locked).map(row => [row.rank, row])));  // 门槛只按已达 500 U 的名次算
-    boardSub.textContent = (shown >= TOTAL_PRIZE_RANKS ? 'All 300 reward places shown' : 'Top ' + shown + ' shown, rewards cover the top 300') + '; minimum $500 to rank. Only trades of official $OFT on Anubis Chain via Ave.ai count.';
+    boardSub.textContent = SETTLEMENT
+      ? 'Final winners: ' + SETTLEMENT.rank_winners + ' of the top 300 places are rewarded. ' + SETTLEMENT.rank_cancelled + ' places were removed after the multi-account review and are not refilled'
+      : (shown >= TOTAL_PRIZE_RANKS ? 'All 300 reward places shown' : 'Top ' + shown + ' shown, rewards cover the top 300') + '; minimum $500 to rank. Only trades of official $OFT on Anubis Chain via Ave.ai count.';
     scrollHint.textContent = 'Scroll within the table to see the top ' + shown;
     table.setAttribute('aria-label', 'Volume ranking, top ' + shown + ' shown');
     body.replaceChildren(fragment);
@@ -1611,12 +1628,28 @@ const PRIZE_TIERS = [[1, 6000], [2, 4000], [3, 3000], [10, 500], [30, 300], [100
     renderPool(snapshot.poolQualified);
     renderCommunity(snapshot.community);
     totalVolume.textContent = snapshot.total == null ? '—' : volumeFormat.format(snapshot.total);
+    hasSnapshot = true;
+    status.dataset.state = 'ready';
+    if (SETTLEMENT) {
+      status.textContent = 'Settled · Final winners';
+      updatedAt.parentElement.replaceChildren('Settled on ', Object.assign(updatedAt, { textContent: SETTLEMENT.settled_at }));
+      updatedAt.setAttribute('datetime', SETTLEMENT.settled_at);
+      return;
+    }
     const now = STATIC_DATA && snapshot.updatedAt ? new Date(snapshot.updatedAt) : new Date();  // 国内版显示数据本身的更新时间
     updatedAt.textContent = dateFormat.format(now) + ' (UTC+8)';
     updatedAt.setAttribute('datetime', now.toISOString());
-    hasSnapshot = true;
     status.textContent = frozen() ? 'Event ended · Leaderboard final' : STATIC_DATA ? 'Auto-update · about every 10 min' : 'Auto-refresh · every 30 s';
-    status.dataset.state = 'ready';
+  }
+
+  if (SETTLEMENT) {
+    refreshButton.hidden = true;
+    document.querySelectorAll('.thresholds, .th-note').forEach(el => { el.style.display = 'none'; });   // 冲榜门槛结算后没意义
+    document.querySelector('.board-table .th-prefix').textContent = 'Final ';
+    document.querySelector('.board-foot + .note').textContent = 'Settled after the multi-account review. Removed places are not refilled. Rewards are airdropped as USDT equivalent to winning addresses.';
+    render({ rows: SETTLEMENT.rows.map(([rank, address, volume, prize]) => ({ rank, address, volume, locked: false, cancelled: prize === 0 })),
+      traders: SETTLEMENT.traders, total: SETTLEMENT.total, publicRanks: TOTAL_PRIZE_RANKS, poolQualified: SETTLEMENT.pool.n, community: null, updatedAt: null });
+    return;
   }
 
   if (!LEADERBOARD_API_URL) {
@@ -1684,6 +1717,10 @@ const MY_TXT = {
   poolOk: 'Qualified for the $10,000 split',
   communityOk: 'Volume met. Stay in the community until the close',
   updated: 'Updated ',
+  settledTitle: 'My final result', settledNote: 'Settled: these are your final rewards after the multi-account review, airdropped as USDT equivalent to winning addresses',
+  rankWin: r => 'Rank #' + r, total: 'Total reward', none: 'No reward', rankNo: 'Not in a reward place', poolNo: 'Not qualified (needs $200)', commNo: 'Not earned',
+  st2: 'Rewards for this account were sent to another address on the same account', st3: 'This account was removed after the multi-account review', st0: 'This address did not earn a reward',
+  notFound: 'No $OFT trades from this address during the event',
 };
 (() => {
   const panel = document.getElementById('my-stats');
@@ -1742,8 +1779,39 @@ const MY_TXT = {
       rank: it ? it[0] : null, ranking_rank: it ? it[2] : null, reward: it ? it[3] : '0',
       ranking_min_volume: t.ranking_min_volume, pool_min_volume: t.pool_min_volume, updated_at: t.updated_at };
   }
+  // 结算后：读 /assets/settle-me.json，显示最终奖励（[交易量, 本地址到账, 排行榜名次, 瓜分池, 社群激励, 状态 0 未获奖/1 获奖/2 发到同账号另一地址/3 核验取消]）
+  async function loadSettled(addr) {
+    const res = await fetch('/assets/settle-me.json', { cache: 'no-cache' });
+    const t = await res.json();
+    if (!res.ok || !t.items) return;
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(addr.toLowerCase()));
+    const it = t.items[[...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 20)];
+    const a = addr.toLowerCase();
+    document.getElementById('my-title').textContent = MY_TXT.settledTitle;
+    document.querySelector('#my-stats .my-note').textContent = MY_TXT.settledNote;
+    document.getElementById('my-addr').textContent = a.slice(0, 6) + '****' + a.slice(-4);
+    document.getElementById('my-time').textContent = '';
+    const [vol, amt, rank, pool, comm, st] = it || [0, 0, 0, 0, 0, 0];
+    document.getElementById('my-volume').replaceChildren('$' + fmt2.format(vol));
+    document.getElementById('my-rank').textContent = !it ? MY_TXT.notFound : st === 1 ? '' : MY_TXT['st' + st];
+    const line = (label, text, ok) => {
+      const li = document.createElement('li'); li.className = ok ? 'is-ok' : '';
+      const head = document.createElement('div'); head.className = 'my-goal-head';
+      const name = document.createElement('span'); name.textContent = label;
+      const v = document.createElement('b'); v.textContent = text;
+      head.append(name, v); li.append(head); return li;
+    };
+    const u = v => '$' + fmt2.format(v);
+    document.getElementById('my-goals').replaceChildren(
+      line(MY_TXT.board, rank ? MY_TXT.rankWin(rank) + ' · ' + u(amt - pool - comm) : MY_TXT.rankNo, !!rank),
+      line(MY_TXT.pool, pool ? u(pool) : MY_TXT.poolNo, !!pool),
+      line(MY_TXT.community, comm ? u(comm) : MY_TXT.commNo, !!comm),
+      line(MY_TXT.total, amt ? u(amt) : MY_TXT.none, !!amt));
+    panel.hidden = false;
+  }
   async function load(addr) {
     try {
+      if (SETTLEMENT) return await loadSettled(addr);
       let d;
       if (STATIC_DATA) {
         d = await loadStatic(addr);
@@ -1772,6 +1840,7 @@ const MY_TXT = {
   getAppWallet().then(addr => {
     if (!addr) return;
     load(addr);
+    if (SETTLEMENT) return;
     const timer = setInterval(() => { if (endsAt != null && Date.now() > endsAt + 30 * 60000) return clearInterval(timer); if (!document.hidden) load(addr); }, 60000);
   });
 })();

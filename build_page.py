@@ -40,6 +40,8 @@ COMMUNITY_NAME = 'Anubis🐱欧皇OFT'
 # 入群卡片：Ave App 社群分享卡 + 底部「Ave 手机 App 钱包页面扫码加入」提示（oft-s2/promo/make_community_card.py 生成；12/05 领导要求，防止当成微信扫码）
 COMMUNITY_CARD = HERE / 'assets' / 'community-card-scan.jpg'
 COMMUNITY_CARD_EN = HERE / 'assets' / 'community-card-scan-en.jpg'
+# 12/17 结算结果（oft-s2/settlement/build_settlement.py 生成，只含打码地址）；文件在就内嵌，页面改显示最终获奖名单
+SETTLEMENT = HERE / 'assets' / 'settlement.json'
 
 
 def data_uri(path, mime):
@@ -167,6 +169,7 @@ for key, val in {
     'PRIZE_ROWS': ''.join(prize_rows),
     'BOARD_ROWS': board_rows,
     'COMMUNITY_JOIN': community_join(),
+    'SETTLEMENT': SETTLEMENT.read_text().strip() if SETTLEMENT.exists() else 'null',
 }.items():
     body = body.replace('{{' + key + '}}', val)
 assert '{{' not in body
